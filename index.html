@@ -679,7 +679,7 @@ else{var ot=localStorage.getItem("lcth");if(ot!==null&&THM[+ot])FX.bg=+ot;if(loc
 applyAll(true);
 document.getElementById("bgf").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var im=new Image(),fr=new FileReader();fr.onload=function(){im.src=fr.result};im.onload=function(){LG.image(im)};fr.readAsDataURL(f)};
 function nrm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim()}
-function esc(s){return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/"/g,""")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function persist(){if(SH)return;try{localStorage.setItem("lcData",JSON.stringify({files:files,recs:recs.map(function(r){var a=types[r.t].a;return{f:r.f,nk:r.nk,ra:a==="EV"?"__EV__":a==="LV"?"__LV__":(NAMES[a]||types[r.t].n),b:ymd(r.b),e:ymd(r.e),bs:r.bs,es:r.es,d:isNaN(r.d)?null:r.d,st:r.st,file:r.file,src:r.src}})}))}catch(e){}}
 function restore(){try{var s=JSON.parse(localStorage.getItem("lcData")||"null");if(!s)return;files=s.files||[];s.recs.forEach(function(o){recs.push({f:o.f,nk:o.nk,t:typeOf(o.ra),b:pdt(o.b),e:pdt(o.e),bs:o.bs,es:o.es,d:o.d===null?NaN:o.d,st:o.st,file:o.file,src:o.src})});if(recs.length)build()}catch(e){}}
 function ros(){try{return window.KPIROS?KPIROS():[]}catch(e){return[]}}
@@ -838,7 +838,7 @@ function isHalf(k){try{return!!(window.LC&&LC.half()[norm(k.replace(/\(.*$/,""))
 function lvNote(k){var v=LEAVE[k];if(v==="none")return"แก้เอง: ไม่ลา";if(v)return"แก้เอง";return autoLv(k)?"ตามปฏิทิน"+(isHalf(k)?" (ลาครึ่งวัน)":""):""}
 function norm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim()}
 function num(v){var n=Number(String(v==null?"":v).replace(/,/g,""));return isNaN(n)?0:n}
-function esc(s){return String(s).replace(/&/g,"&").replace(/</g,"<")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function nick(n){var m=/\(([^)]+)\)/.exec(n);return m?n.split(" ")[0]+" ("+m[1]+")":n.split(" ")[0]}
 var DEFAULT_G=JSON.stringify(GROUPS),team={},ORIG={};
 function rebuild(){team={};ORIG={};GROUPS.forEach(function(g){g.m.forEach(function(n){team[norm(n)]=g.g;ORIG[norm(n)]=n})})}
