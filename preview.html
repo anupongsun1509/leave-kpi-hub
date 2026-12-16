@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Leave & KPI Hub · Redesign Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 4pt / 8pt Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Concentric Radius Scale */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 9999px;
+
+  /* Typography */
+  --font-sans: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Option A: Crisp Enterprise Light (Default) */
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-hover: #F8FAFC;
+  --border-color: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: #FFF7ED;
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+  /* Semantic Status Tokens */
+  --st-good-bg: #ECFDF5;
+  --st-good-fg: #047857;
+  --st-good-bd: #A7F3D0;
+  --st-warn-bg: #FFFBEB;
+  --st-warn-fg: #B45309;
+  --st-warn-bd: #FDE68A;
+  --st-bad-bg: #FEF2F2;
+  --st-bad-fg: #B91C1C;
+  --st-bad-bd: #FECACA;
+  --st-info-bg: #EFF6FF;
+  --st-info-fg: #1D4ED8;
+  --st-info-bd: #BFDBFE;
+  --st-purple-bg: #F5F3FF;
+  --st-purple-fg: #6D28D9;
+  --st-purple-bd: #DDD6FE;
+}
+
+/* Option B: Modern Dark Executive */
+html[data-theme="dark"] {
+  --bg-page: #09090B;
+  --bg-surface: #121215;
+  --bg-subtle: #18181B;
+  --bg-hover: #1E1E22;
+  --border-color: #27272A;
+  --border-strong: #3F3F46;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent: #F97316;
+  --accent-hover: #FB923C;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-elevated: 0 20px 30px -10px rgba(0, 0, 0, 0.7);
+
+  --st-good-bg: rgba(16, 185, 129, 0.14);
+  --st-good-fg: #34D399;
+  --st-good-bd: rgba(16, 185, 129, 0.3);
+  --st-warn-bg: rgba(245, 158, 11, 0.14);
+  --st-warn-fg: #FBBF24;
+  --st-warn-bd: rgba(245, 158, 11, 0.3);
+  --st-bad-bg: rgba(239, 68, 68, 0.14);
+  --st-bad-fg: #F87171;
+  --st-bad-bd: rgba(239, 68, 68, 0.3);
+  --st-info-bg: rgba(59, 130, 246, 0.14);
+  --st-info-fg: #60A5FA;
+  --st-info-bd: rgba(59, 130, 246, 0.3);
+  --st-purple-bg: rgba(139, 92, 246, 0.14);
+  --st-purple-fg: #A78BFA;
+  --st-purple-bd: rgba(139, 92, 246, 0.3);
+}
+
+/* Option C: Soft Bento Glass */
+html[data-theme="bento"] {
+  --bg-page: #F3EFEA;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-subtle: rgba(255, 255, 255, 0.55);
+  --bg-hover: rgba(255, 255, 255, 0.92);
+  --border-color: rgba(255, 255, 255, 0.85);
+  --border-strong: rgba(15, 23, 42, 0.12);
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: rgba(234, 88, 12, 0.12);
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 8px 24px -4px rgba(120, 90, 60, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-elevated: 0 16px 36px -6px rgba(120, 90, 60, 0.14);
+}
+html[data-theme="bento"] body {
+  background-image:
+    radial-gradient(at 10% 10%, rgba(253, 186, 116, 0.38) 0px, transparent 50%),
+    radial-gradient(at 90% 20%, rgba(254, 215, 170, 0.45) 0px, transparent 55%),
+    radial-gradient(at 50% 90%, rgba(226, 232, 240, 0.6) 0px, transparent 55%);
+  background-attachment: fixed;
+}
+html[data-theme="bento"] .card,
+html[data-theme="bento"] .topbar,
+html[data-theme="bento"] .preview-banner {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Preview Control Banner */
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--sp-2) var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.preview-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.preview-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+}
+.theme-switcher {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-color);
+  gap: 2px;
+}
+.theme-switcher button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.theme-switcher button.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* App Top Header */
+.topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--sp-3) var(--sp-4);
+}
+.topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+.main-tabs {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-color);
+  gap: 4px;
+}
+.main-tabs button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.main-tabs button.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--st-good-bg);
+  color: var(--st-good-fg);
+  border: 1px solid var(--st-good-bd);
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Main Container */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-4);
+}
+
+/* Page Header */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-5);
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.page-title {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.page-title span {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.page-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.select-ctrl {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* Bento Summary Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: var(--shadow-card);
+}
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-2);
+}
+.kpi-val {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-val small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+.kpi-meta {
+  margin-top: var(--sp-2);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.progress-bar {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  margin-top: var(--sp-2);
+}
+.progress-bar span { height: 100%; }
+
+/* Filter Strip */
+.filter-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-pill.active {
+  background: var(--bg-surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tag-code {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #fff;
+}
+
+/* Calendar Board (Outer 16px - Inset 12px = Inner 8px) */
+.calendar-wrap {
+  padding: var(--sp-3);
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--border-color);
+  gap: 1px;
+}
+.cal-dow {
+  background: var(--bg-subtle);
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.cal-cell {
+  background: var(--bg-surface);
+  min-height: 118px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-cell.weekend {
+  background: var(--bg-subtle);
+}
+.cal-cell.today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.cal-today-badge {
+  background: var(--accent);
+  color: #fff;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+}
+.cal-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+}
+.leave-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.leave-al { background: var(--st-info-bg); color: var(--st-info-fg); border-color: var(--st-info-bd); }
+.leave-sl { background: var(--st-bad-bg); color: var(--st-bad-fg); border-color: var(--st-bad-bd); }
+.leave-bl { background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd); }
+.leave-ol { background: var(--st-good-bg); color: var(--st-good-fg); border-color: var(--st-good-bd); }
+.leave-item b {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #fff;
+}
+
+/* KPI Table Section */
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-3);
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.table-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-md);
+}
+table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+td {
+  background: var(--bg-surface);
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+  font-variant-numeric: tabular-nums;
+}
+th.sticky-col, td.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  text-align: left;
+  padding-left: 14px;
+  border-right: 1px solid var(--border-color);
+}
+td.sticky-col {
+  font-weight: 600;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-good { background: var(--st-good-bg); color: var(--st-good-fg); }
+.badge-warn { background: var(--st-warn-bg); color: var(--st-warn-fg); }
+.badge-bad { background: var(--st-bad-bg); color: var(--st-bad-fg); }
+.badge-info { background: var(--st-info-bg); color: var(--st-info-fg); }
+
+/* Bottom Floating Action Bar (Mobile & Desktop Friendly) */
+.bottom-dock {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+  border-radius: var(--r-pill);
+  padding: 6px;
+  display: flex;
+  gap: 6px;
+  z-index: 40;
+}
+.bottom-dock button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bottom-dock button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.hidden { display: none !important; }
+
+/* Mobile Reflow */
+@media (max-width: 860px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .calendar-grid {
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border: none;
+    gap: var(--sp-2);
+  }
+  .cal-dow, .cal-cell.empty-mobile { display: none; }
+  .cal-cell {
+    min-height: 0;
+    border: 1px solid var(--border-color);
+    border-radius: var(--r-md);
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--sp-3);
+  }
+  .cal-head {
+    width: 88px;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .cal-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Preview Theme Switcher -->
+<div class="preview-banner">
+  <div class="preview-label">
+    <span class="preview-tag">REDESIGN PREVIEW</span>
+    <span>ลองสลับสไตล์ด้านขวาเพื่อดูเทียบทั้งบนมือถือและคอมพิวเตอร์</span>
+  </div>
+  <div class="theme-switcher" role="group" aria-label="เลือกสไตล์ดีไซน์">
+    <button class="active" data-set-theme="light" onclick="setTheme('light', this)">A: Crisp Light</button>
+    <button data-set-theme="dark" onclick="setTheme('dark', this)">B: Modern Dark</button>
+    <button data-set-theme="bento" onclick="setTheme('bento', this)">C: Soft Bento</button>
+  </div>
+</div>
+
+<!-- Main App Topbar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">LK</div>
+      <span>Leave & KPI Hub</span>
+    </div>
+    <nav class="main-tabs">
+      <button class="active" onclick="switchView('cal', this)">ปฏิทินการลา</button>
+      <button onclick="switchView('kpi', this)">KPI Daily</button>
+    </nav>
+    <div class="top-actions">
+      <span class="status-pill"><span class="status-dot"></span>Live STL · แก้ไขได้</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- VIEW 1: LEAVE CALENDAR -->
+  <section id="view-cal">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">TEAM LEAVE OVERVIEW</div>
+        <h1 class="page-title">ธันวาคม <span>2026</span></h1>
+        <p class="page-sub">รวม 228 วัน (คน-วัน) · ไม่นับรายการยกเลิกหรือถูกปฏิเสธ</p>
+      </div>
+      <div class="chip-row">
+        <button class="btn" onclick="alert('ตัวอย่างปุ่ม: เลื่อนกลับเดือนก่อนหน้า')">‹</button>
+        <select class="select-ctrl" aria-label="เลือกเดือน">
+          <option>ธันวาคม 2026</option>
+          <option>พฤศจิกายน 2026</option>
+        </select>
+        <button class="btn" onclick="alert('ตัวอย่างปุ่ม: เลื่อนไปเดือนถัดไป')">›</button>
+        <button class="btn btn-primary" onclick="alert('ตัวอย่าง: สร้างภาพ PNG สำหรับส่งเข้ากลุ่ม LINE ทันที')">ส่งออก PNG</button>
+      </div>
+    </div>
+
+    <!-- Bento KPI Row -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">คน-วัน ที่ลาในเดือนนี้</div>
+        <div class="kpi-val">228<small>วัน</small></div>
+        <div class="kpi-meta">จากโควตารวม 340 วัน (67%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">จำนวนพนักงานที่ลา</div>
+        <div class="kpi-val">50<small>คน</small></div>
+        <div class="kpi-meta">ครอบคลุม 7 ทีมขาย</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">ลาพร้อมกันสูงสุด</div>
+        <div class="kpi-val">46<small>คน</small></div>
+        <div class="kpi-meta">วันที่ 30 ธันวาคม 2026</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">สัดส่วนประเภทการลา</div>
+        <div class="progress-bar">
+          <span style="width:79%;background:#2563EB"></span>
+          <span style="width:7%;background:#E11D48"></span>
+          <span style="width:7%;background:#D97706"></span>
+          <span style="width:7%;background:#059669"></span>
+        </div>
+        <div class="kpi-meta">AL 182 · SL 15 · BL 15 · OL 15</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card filter-card">
+      <div class="chip-row">
+        <button class="filter-pill active"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
+        <button class="filter-pill active"><span class="tag-code" style="background:#E11D48">SL</span>ลาป่วย</button>
+        <button class="filter-pill active"><span class="tag-code" style="background:#D97706">BL</span>ลากิจ</button>
+        <button class="filter-pill active"><span class="tag-code" style="background:#059669">OL</span>วันชดเชย</button>
+      </div>
+      <div class="chip-row">
+        <select class="select-ctrl" style="flex:1;min-width:200px">
+          <option>ทุกทีม (7 ทีม)</option>
+          <option>Team Leader - Janewit Wongson (Jane)</option>
+          <option>Team Leader - Kanisorn Yotthikai (King)</option>
+        </select>
+        <select class="select-ctrl" style="flex:1;min-width:180px">
+          <option>ทุกคน (51 คน)</option>
+          <option>Pinij Leartpoonyapa (Mod)</option>
+          <option>Veeraya Sananrueangsak (Bam)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Calendar Board -->
+    <div class="card calendar-wrap">
+      <div class="calendar-grid">
+        <div class="cal-dow">จ</div>
+        <div class="cal-dow">อ</div>
+        <div class="cal-dow">พ</div>
+        <div class="cal-dow">พฤ</div>
+        <div class="cal-dow">ศ</div>
+        <div class="cal-dow">ส</div>
+        <div class="cal-dow">อา</div>
+
+        <div class="cal-cell">
+          <div class="cal-head"><span>1 ธ.ค.</span><span class="cal-count">4 คน</span></div>
+          <div class="cal-list">
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Noina</div>
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Yah</div>
+            <div class="leave-item leave-sl"><b style="background:#E11D48">SL</b>Bam</div>
+            <div class="leave-item leave-sl"><b style="background:#E11D48">SL</b>Erk</div>
+          </div>
+        </div>
+
+        <div class="cal-cell">
+          <div class="cal-head"><span>2 ธ.ค.</span><span class="cal-count">1 คน</span></div>
+          <div class="cal-list">
+            <div class="leave-item leave-sl"><b style="background:#E11D48">SL</b>Muay</div>
+          </div>
+        </div>
+
+        <div class="cal-cell empty-mobile">
+          <div class="cal-head"><span>3 ธ.ค.</span></div>
+        </div>
+
+        <div class="cal-cell">
+          <div class="cal-head"><span>4 ธ.ค.</span><span class="cal-count">5 คน</span></div>
+          <div class="cal-list">
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>King</div>
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Muay</div>
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Noey</div>
+            <div class="leave-item leave-ol"><b style="background:#059669">OL</b>Tan</div>
+          </div>
+        </div>
+
+        <div class="cal-cell today">
+          <div class="cal-head"><span class="cal-today-badge">8 ธ.ค. วันนี้</span><span class="cal-count">6 คน</span></div>
+          <div class="cal-list">
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Mod</div>
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Bam</div>
+            <div class="leave-item leave-bl"><b style="background:#D97706">BL</b>Justin</div>
+            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Kaioou</div>
+          </div>
+        </div>
+
+        <div class="cal-cell weekend empty-mobile">
+          <div class="cal-head"><span>6 ธ.ค.</span></div>
+        </div>
+
+        <div class="cal-cell weekend empty-mobile">
+          <div class="cal-head"><span>7 ธ.ค.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: KPI DAILY -->
+  <section id="view-kpi" class="hidden">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">DAILY SALES PERFORMANCE</div>
+        <h1 class="page-title">KPI Daily <span>16 Dec 2026</span></h1>
+        <p class="page-sub">ซิงค์วันลาอัตโนมัติจากปฏิทิน · เลื่อนตารางซ้าย-ขวาได้โดยชื่อพนักงานถูกตรึงไว้ด้านซ้าย</p>
+      </div>
+      <div class="chip-row">
+        <button class="btn" onclick="alert('ตัวอย่าง: คัดลอกสรุปข้อความสำหรับส่งเข้ากลุ่ม LINE')">คัดลอกส่ง LINE</button>
+        <button class="btn btn-primary" onclick="alert('ตัวอย่าง: บันทึกรูปภาพตาราง KPI Daily')">บันทึกเป็นรูปภาพ</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Productivity เฉลี่ยรวม</div>
+        <div class="kpi-val" style="color:var(--st-good-fg)">108.4<small>%</small></div>
+        <div class="kpi-meta">สูงกว่าเป้าหมาย 100%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Answered Calls</div>
+        <div class="kpi-val">412<small>สาย</small></div>
+        <div class="kpi-meta">เฉลี่ย 34.3 สาย / คน</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meetings Made</div>
+        <div class="kpi-val">29<small>นัด</small></div>
+        <div class="kpi-meta">นัดหมายใหม่วันนี้</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meetings Completed</div>
+        <div class="kpi-val">24<small>เคส</small></div>
+        <div class="kpi-meta">ปิดเคสสำเร็จ 82.7%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-header">
+        <h3>Team Leader - Janewit Wongson (Jane)</h3>
+        <span class="badge badge-good">เฉลี่ยทีม 112.50% · 6 คน</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sticky-col">Name</th>
+              <th>Meeting Status</th>
+              <th>Completed</th>
+              <th>Answered</th>
+              <th>No Answer</th>
+              <th>Leads</th>
+              <th>Made</th>
+              <th>Productivity %</th>
+              <th>Leave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sticky-col">Pinij Leartpoonyapa (Mod)</td>
+              <td><span class="badge badge-good">ปิด Meeting แล้ว</span></td>
+              <td><strong>4</strong></td>
+              <td>38</td>
+              <td>92</td>
+              <td>240</td>
+              <td><strong>4</strong></td>
+              <td><span class="badge badge-good">134.20%</span></td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td class="sticky-col">Darin Chagped (Peach)</td>
+              <td><span class="badge badge-good">ปิด Meeting แล้ว</span></td>
+              <td><strong>3</strong></td>
+              <td>35</td>
+              <td>104</td>
+              <td>245</td>
+              <td><strong>3</strong></td>
+              <td><span class="badge badge-good">119.80%</span></td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td class="sticky-col">Wethaga Asaneewuthikorn (View)</td>
+              <td><span class="badge badge-warn">มี Meeting 2 ราย</span></td>
+              <td>1</td>
+              <td>29</td>
+              <td>88</td>
+              <td>210</td>
+              <td>2</td>
+              <td><span class="badge badge-warn">88.50%</span></td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td class="sticky-col">Veeraya Sananrueangsak (Bam)</td>
+              <td><span class="badge badge-bad">ไม่มี Meeting</span></td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td><span class="badge badge-bad">0.00%</span></td>
+              <td><span class="badge badge-info">AL ↻</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Floating Dock -->
+<div class="bottom-dock" role="navigation" aria-label="เมนูลัด">
+  <button onclick="alert('ตัวอย่าง: เปิดหน้าต่างอัปโหลดไฟล์ Excel / ICS')">+ นำเข้าไฟล์</button>
+  <button onclick="alert('ตัวอย่าง: เปิดหน้าต่างเพิ่มหรือแก้ไขวันลา')">✎ แก้ไขวันลา</button>
+  <button class="primary" onclick="alert('ตัวอย่าง: คัดลอกลิงก์แชร์ให้ทีม')">🔗 แชร์เว็บ</button>
+</div>
+
+<script>
+function setTheme(name, btn) {
+  document.documentElement.setAttribute('data-theme', name);
+  document.querySelectorAll('.theme-switcher button').forEach(function(b) {
+    b.classList.toggle('active', b === btn);
+  });
+}
+function switchView(view, btn) {
+  document.getElementById('view-cal').classList.toggle('hidden', view !== 'cal');
+  document.getElementById('view-kpi').classList.toggle('hidden', view !== 'kpi');
+  document.querySelectorAll('.main-tabs button').forEach(function(b) {
+    b.classList.toggle('active', b === btn);
+  });
+}
+</script>
+</body>
+</html>
