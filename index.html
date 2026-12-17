@@ -437,7 +437,7 @@ td.sticky-col { font-weight: 600; }
         <div class="kpi-meta">จากโควตารวม 340 วัน (67%)</div>
       </div>
       <div class="card">
-        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานที่ลา</div>
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานทั้งหมด</div>
         <div class="kpi-val">46<small>คน</small></div>
         <div class="kpi-meta">ครอบคลุม Central Team 1–6</div>
       </div>
@@ -463,7 +463,7 @@ td.sticky-col { font-weight: 600; }
       </div>
     </div>
 
-    <!-- Filter Strip (All 6 Central Teams + STLs) -->
+    <!-- Filter Strip -->
     <div class="card filter-bar">
       <div class="chip-row">
         <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
@@ -475,6 +475,7 @@ td.sticky-col { font-weight: 600; }
         <select id="team-filter" class="select-ctrl" aria-label="กรองทีม">
           <option value="all">ทุกทีม (Central Team 1–6)</option>
           <optgroup label="STL - Anupong Sunyalux (Sun)">
+            <option value="C0">Central · Janejira Jehlee</option>
             <option value="T1">Central Team 1 · Janewit Wongson (Jane)</option>
             <option value="T2">Central Team 2 · Thanyakarn Athichotrungwit (Yim)</option>
           </optgroup>
@@ -588,7 +589,7 @@ td.sticky-col { font-weight: 600; }
       <div>
         <div class="eyebrow">DAILY SALES PERFORMANCE</div>
         <h1 class="page-title">KPI Daily <span>17 Dec 2026</span></h1>
-        <p class="page-sub">ซิงค์วันลาอัตโนมัติจาก Central Team Leave Calendar · คอลัมน์ Meetings Made มากกว่า 1 แสดงสีเขียว</p>
+        <p class="page-sub">แสดงรายชื่อครบทั้ง 6 ทีม + Central (รวม 46 คน ไม่รวมพนักงานที่ลาออก) · Meetings Made &gt; 1 แสดงสีเขียว</p>
       </div>
       <div class="chip-row">
         <button class="btn" onclick="alert('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว')">
@@ -604,91 +605,29 @@ td.sticky-col { font-weight: 600; }
 
     <div class="kpi-grid">
       <div class="card">
+        <div class="kpi-label">พนักงานทั้งหมดในตาราง</div>
+        <div class="kpi-val" id="kpi-total-head">46<small>คน</small></div>
+        <div class="kpi-meta">ครบ 6 ทีม + Central (ตัดลาออก 2 คน)</div>
+      </div>
+      <div class="card">
         <div class="kpi-label">Productivity เฉลี่ยรวม</div>
-        <div class="kpi-val" style="color:var(--st-good-fg)">108.4<small>%</small></div>
-        <div class="kpi-meta">สูงกว่าเป้าหมาย 100%</div>
+        <div class="kpi-val" id="kpi-avg-prod" style="color:var(--st-good-fg)">0.0<small>%</small></div>
+        <div class="kpi-meta">เป้าหมาย 100%</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Answered Calls</div>
-        <div class="kpi-val">412<small>สาย</small></div>
-        <div class="kpi-meta">เฉลี่ย 34.3 สาย / คน</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Meetings Made</div>
-        <div class="kpi-val" style="color:var(--st-good-fg)">29<small>นัด</small></div>
+        <div class="kpi-label">Meetings Made รวม</div>
+        <div class="kpi-val" id="kpi-total-made" style="color:var(--st-good-fg)">0<small>นัด</small></div>
         <div class="kpi-meta">นัดหมายใหม่วันนี้</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Meetings Completed</div>
-        <div class="kpi-val">24<small>เคส</small></div>
-        <div class="kpi-meta">ปิดเคสสำเร็จ 82.7%</div>
+        <div class="kpi-label">Meetings Completed รวม</div>
+        <div class="kpi-val" id="kpi-total-comp">0<small>เคส</small></div>
+        <div class="kpi-meta">ปิดเคสสำเร็จวันนี้</div>
       </div>
     </div>
 
-    <div class="card team-card">
-      <div class="team-header" onclick="document.getElementById('team-1-body').classList.toggle('hidden')">
-        <h3>
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          Central Team 1 · Janewit Wongson (Jane)
-        </h3>
-        <span class="badge badge-good">เฉลี่ยทีม 112.50% · 4 คน</span>
-      </div>
-      <div id="team-1-body" class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th class="sticky-col">Name</th>
-              <th>Meeting Status</th>
-              <th>Completed</th>
-              <th>Answered</th>
-              <th>No Answer</th>
-              <th>Leads</th>
-              <th>Meetings Made</th>
-              <th>Productivity %</th>
-              <th>Leave</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="sticky-col">Pinij Leartpoonyapa (Mod)</td>
-              <td><span class="badge badge-good">ปิด Meeting แล้ว</span></td>
-              <td><strong>4</strong></td>
-              <td>38</td><td>92</td><td>240</td>
-              <td class="made-high">4</td>
-              <td><span class="badge badge-good">134.20%</span></td>
-              <td><select class="leave-sel"><option>-</option><option selected>AL</option><option>SL</option><option>BL</option></select></td>
-            </tr>
-            <tr>
-              <td class="sticky-col">Darin Chagped (Peach)</td>
-              <td><span class="badge badge-good">ปิด Meeting แล้ว</span></td>
-              <td><strong>3</strong></td>
-              <td>35</td><td>104</td><td>245</td>
-              <td class="made-high">3</td>
-              <td><span class="badge badge-good">119.80%</span></td>
-              <td><select class="leave-sel"><option selected>-</option><option>AL</option><option>SL</option><option>BL</option></select></td>
-            </tr>
-            <tr>
-              <td class="sticky-col">Wethaga Asaneewuthikorn (View)</td>
-              <td><span class="badge badge-warn">มี Meeting 1 ราย</span></td>
-              <td>1</td>
-              <td>29</td><td>88</td><td>210</td>
-              <td>1</td>
-              <td><span class="badge badge-warn">88.50%</span></td>
-              <td><select class="leave-sel"><option selected>-</option><option>AL</option><option>SL</option><option>BL</option></select></td>
-            </tr>
-            <tr>
-              <td class="sticky-col">Veeraya Sananrueangsak (Bam)</td>
-              <td><span class="badge badge-bad">ไม่มี Meeting</span></td>
-              <td>0</td>
-              <td>0</td><td>0</td><td>0</td>
-              <td>0</td>
-              <td><span class="badge badge-bad">0.00%</span></td>
-              <td><select class="leave-sel"><option>-</option><option selected>AL</option><option>SL</option><option>BL</option></select></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <!-- Dynamic KPI Team Cards Container (All 46 active employees) -->
+    <div id="kpi-teams-container"></div>
   </section>
 </main>
 
@@ -770,6 +709,176 @@ td.sticky-col { font-weight: 600; }
 const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 let curDate = new Date(2026, 11, 17);
 let calMode = 'month';
+
+// Complete Active Roster (46 Corporate Deals employees across Central + Central Team 1–6)
+// Excludes resigned: Napassorn Takamtham (T4) & Pramote Charoenrat (T5)
+const KPI_TEAMS = [
+  {
+    id: 'C0',
+    title: 'Central · STL Anupong Sunyalux (Sun)',
+    members: [
+      { name: 'Janejira Jehlee', comp: 2, ans: 31, noAns: 85, leads: 205, made: 2, prod: 104.5, leave: '-' }
+    ]
+  },
+  {
+    id: 'T1',
+    title: 'Central Team 1 · Janewit Wongson (Jane)',
+    members: [
+      { name: 'Darin Chagped (Peach)', comp: 3, ans: 35, noAns: 104, leads: 245, made: 3, prod: 119.8, leave: '-' },
+      { name: 'Pinij Leartpoonyapa (Mod)', comp: 4, ans: 38, noAns: 92, leads: 240, made: 4, prod: 134.2, leave: 'AL' },
+      { name: 'Veeraya Sananrueangsak (Bam)', comp: 0, ans: 0, noAns: 0, leads: 0, made: 0, prod: 0.0, leave: 'AL' },
+      { name: 'Wethaga Asaneewuthikorn (View)', comp: 1, ans: 29, noAns: 88, leads: 210, made: 1, prod: 88.5, leave: '-' },
+      { name: 'Vintita Sunmin', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 106.0, leave: '-' },
+      { name: 'Sittichot Thamsawet', comp: 2, ans: 30, noAns: 86, leads: 200, made: 1, prod: 96.4, leave: '-' },
+      { name: 'Supaporn Putawong', comp: 3, ans: 34, noAns: 95, leads: 225, made: 3, prod: 115.2, leave: '-' },
+      { name: 'Saritpong Poyprakhon', comp: 1, ans: 27, noAns: 80, leads: 195, made: 1, prod: 84.0, leave: '-' },
+      { name: 'Poommin Bunterng', comp: 2, ans: 33, noAns: 91, leads: 218, made: 2, prod: 102.8, leave: '-' },
+      { name: 'Nalin Sombunying', comp: 2, ans: 31, noAns: 89, leads: 212, made: 2, prod: 101.5, leave: '-' }
+    ]
+  },
+  {
+    id: 'T2',
+    title: 'Central Team 2 · Thanyakarn Athichotrungwit (Yim)',
+    members: [
+      { name: 'Supalak Mekkhuntod', comp: 2, ans: 32, noAns: 88, leads: 210, made: 2, prod: 105.0, leave: '-' },
+      { name: 'Puwanat Kerdsing', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 89.2, leave: '-' },
+      { name: 'Natthaya Phakaew', comp: 3, ans: 36, noAns: 97, leads: 232, made: 3, prod: 118.4, leave: '-' },
+      { name: 'Sureerat Thongbor', comp: 2, ans: 30, noAns: 84, leads: 204, made: 2, prod: 100.6, leave: '-' },
+      { name: 'Chanya Siriraksa', comp: 2, ans: 31, noAns: 86, leads: 206, made: 1, prod: 95.8, leave: '-' },
+      { name: 'Dhonnaya Ariyahthaveepakdee', comp: 3, ans: 34, noAns: 93, leads: 222, made: 2, prod: 110.2, leave: '-' }
+    ]
+  },
+  {
+    id: 'T3',
+    title: 'Central Team 3 · Veeraya Atthasetthakorn (Kaioou)',
+    members: [
+      { name: 'Wipada Yangkruea', comp: 2, ans: 31, noAns: 88, leads: 212, made: 2, prod: 102.0, leave: '-' },
+      { name: 'Pajaree Sinthunava', comp: 1, ans: 29, noAns: 81, leads: 196, made: 1, prod: 91.5, leave: '-' },
+      { name: 'Ratchaprapa Rattanaburee', comp: 3, ans: 35, noAns: 96, leads: 228, made: 3, prod: 116.0, leave: '-' },
+      { name: 'Jeerawan Kwanmuang', comp: 2, ans: 30, noAns: 85, leads: 205, made: 2, prod: 101.2, leave: '-' },
+      { name: 'Ardnarong Panchamnankar', comp: 2, ans: 32, noAns: 89, leads: 214, made: 1, prod: 97.4, leave: '-' },
+      { name: 'Ronnakorn Maichai', comp: 3, ans: 34, noAns: 92, leads: 224, made: 2, prod: 109.8, leave: '-' },
+      { name: 'Natchapol Chaisiri', comp: 1, ans: 28, noAns: 79, leads: 190, made: 1, prod: 86.5, leave: '-' },
+      { name: 'Supanat Thongdee', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 103.4, leave: '-' }
+    ]
+  },
+  {
+    id: 'T4',
+    title: 'Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)',
+    members: [
+      { name: 'Ekapon Suntornwetchchaphong', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 102.5, leave: '-' },
+      { name: 'Pisamai Mahawong', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 114.6, leave: '-' },
+      { name: 'Nucharee Kawcharoen', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 88.9, leave: '-' },
+      { name: 'Patorn Pusri', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 104.2, leave: '-' },
+      { name: 'Naruntorn Meetaem', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 96.0, leave: '-' },
+      { name: 'Supawit Khrueatiao', comp: 3, ans: 34, noAns: 91, leads: 220, made: 2, prod: 111.0, leave: '-' },
+      { name: 'Ratchaneegorn Nawongduang', comp: 2, ans: 31, noAns: 88, leads: 210, made: 2, prod: 101.8, leave: '-' },
+      { name: 'Theekhayu Wangweera', comp: 1, ans: 27, noAns: 80, leads: 192, made: 1, prod: 85.4, leave: '-' }
+    ]
+  },
+  {
+    id: 'T5',
+    title: 'Central Team 5 · Kanisorn Yotthikai (King)',
+    members: [
+      { name: 'Siriporn Neamsupap', comp: 2, ans: 32, noAns: 88, leads: 212, made: 2, prod: 104.0, leave: '-' },
+      { name: 'Hatairat Taweeratchawalerd', comp: 3, ans: 35, noAns: 95, leads: 228, made: 3, prod: 116.5, leave: '-' },
+      { name: 'Chanphen Champeng', comp: 1, ans: 29, noAns: 83, leads: 200, made: 1, prod: 90.2, leave: '-' },
+      { name: 'Veerada Khunthong', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 102.6, leave: '-' },
+      { name: 'Phetcharat Chaiyamon', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 95.5, leave: '-' },
+      { name: 'Warawit Kunnika', comp: 3, ans: 34, noAns: 92, leads: 222, made: 2, prod: 110.4, leave: '-' },
+      { name: 'Sinettra Luansuksan', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 101.2, leave: '-' }
+    ]
+  },
+  {
+    id: 'T6',
+    title: 'Central Team 6 · Kannika Sa-Nguansai (Tip)',
+    members: [
+      { name: 'Thanakrid Wongkarat', comp: 2, ans: 31, noAns: 87, leads: 210, made: 2, prod: 103.5, leave: '-' },
+      { name: 'Wasuthorn Tharee', comp: 1, ans: 28, noAns: 81, leads: 196, made: 1, prod: 89.8, leave: '-' },
+      { name: 'Thanakan Taweepansurn', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 115.0, leave: '-' },
+      { name: 'Kaveena Boonsod', comp: 2, ans: 32, noAns: 89, leads: 214, made: 2, prod: 104.8, leave: '-' },
+      { name: 'Bussarin Changake', comp: 2, ans: 30, noAns: 84, leads: 202, made: 1, prod: 96.2, leave: '-' },
+      { name: 'Danayagan Kerna', comp: 2, ans: 31, noAns: 86, leads: 208, made: 2, prod: 102.0, leave: '-' }
+    ]
+  }
+];
+
+function renderKpiTeams() {
+  const container = document.getElementById('kpi-teams-container');
+  let totalHead = 0, totalProd = 0, totalMade = 0, totalComp = 0;
+
+  container.innerHTML = KPI_TEAMS.map(team => {
+    const teamProd = team.members.reduce((s, m) => s + m.prod, 0) / (team.members.length || 1);
+    totalHead += team.members.length;
+    totalProd += team.members.reduce((s, m) => s + m.prod, 0);
+    totalMade += team.members.reduce((s, m) => s + m.made, 0);
+    totalComp += team.members.reduce((s, m) => s + m.comp, 0);
+
+    const badgeCls = teamProd >= 100 ? 'badge-good' : teamProd >= 85 ? 'badge-warn' : 'badge-bad';
+
+    const rows = team.members.map(m => {
+      const statusBadge = m.comp >= 2
+        ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
+        : m.comp === 1
+          ? '<span class="badge badge-warn">มี Meeting 1 ราย</span>'
+          : '<span class="badge badge-bad">ไม่มี Meeting</span>';
+      const prodBadge = m.prod >= 100 ? 'badge-good' : m.prod >= 85 ? 'badge-warn' : 'badge-bad';
+      const madeCls = m.made > 1 ? ' class="made-high"' : '';
+      return `
+        <tr>
+          <td class="sticky-col">${m.name}</td>
+          <td>${statusBadge}</td>
+          <td><strong>${m.comp}</strong></td>
+          <td>${m.ans}</td><td>${m.noAns}</td><td>${m.leads}</td>
+          <td${madeCls}>${m.made}</td>
+          <td><span class="badge ${prodBadge}">${m.prod.toFixed(2)}%</span></td>
+          <td>
+            <select class="leave-sel">
+              <option${m.leave==='-'?' selected':''}>-</option>
+              <option${m.leave==='AL'?' selected':''}>AL</option>
+              <option${m.leave==='SL'?' selected':''}>SL</option>
+              <option${m.leave==='BL'?' selected':''}>BL</option>
+              <option${m.leave==='OL'?' selected':''}>OL</option>
+            </select>
+          </td>
+        </tr>`;
+    }).join('');
+
+    return `
+      <div class="card team-card">
+        <div class="team-header" onclick="document.getElementById('team-body-${team.id}').classList.toggle('hidden')">
+          <h3>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            ${team.title}
+          </h3>
+          <span class="badge ${badgeCls}">เฉลี่ยทีม ${teamProd.toFixed(2)}% · ${team.members.length} คน</span>
+        </div>
+        <div id="team-body-${team.id}" class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="sticky-col">Name</th>
+                <th>Meeting Status</th>
+                <th>Completed</th>
+                <th>Answered</th>
+                <th>No Answer</th>
+                <th>Leads</th>
+                <th>Meetings Made</th>
+                <th>Productivity %</th>
+                <th>Leave</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('kpi-total-head').innerHTML = `${totalHead}<small>คน</small>`;
+  document.getElementById('kpi-avg-prod').innerHTML = `${(totalProd / (totalHead || 1)).toFixed(1)}<small>%</small>`;
+  document.getElementById('kpi-total-made').innerHTML = `${totalMade}<small>นัด</small>`;
+  document.getElementById('kpi-total-comp').innerHTML = `${totalComp}<small>เคส</small>`;
+}
 
 function initTheme() {
   const saved = localStorage.getItem('lk_theme') || 'light';
@@ -859,6 +968,7 @@ function shareLink() {
   alert('คัดลอกลิงก์ Central Team Leave Calendar เรียบร้อย');
 }
 initTheme();
+renderKpiTeams();
 </script>
 </body>
 </html>
