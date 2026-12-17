@@ -140,6 +140,9 @@ body {
   font-size: 12px; font-weight: 600;
   background: var(--st-good-bg); color: var(--st-good-fg); border: 1px solid var(--st-good-bd);
 }
+.status-pill.offline {
+  background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd);
+}
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* Container & Page Header */
@@ -206,7 +209,7 @@ body {
 .progress-bar { height: 7px; border-radius: var(--r-pill); background: var(--bg-subtle); overflow: hidden; display: flex; gap: 2px; margin-top: 10px; }
 .progress-bar span { height: 100%; }
 
-/* Ratio legend grid inside KPI card to prevent overflow on mobile */
+/* Ratio legend grid inside KPI card */
 .ratio-legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -365,7 +368,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
 /* Slide-over Drawer / Mobile Bottom Sheet */
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); z-index: 60; }
 .drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100vw);
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
   background: var(--bg-surface); border-left: 1px solid var(--border-color);
   box-shadow: var(--shadow-drawer); z-index: 65;
   display: flex; flex-direction: column;
@@ -411,10 +414,10 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       <span>Leave & KPI Hub</span>
     </div>
     <div class="top-right">
-      <span class="status-pill"><span class="status-dot"></span>Live STL</span>
-      <button class="btn" onclick="openDrawer(getBangkokDateStr())" title="จัดการวันลาวันนี้">
+      <span id="fb-status-pill" class="status-pill offline"><span class="status-dot"></span><span id="fb-status-text">Local Mode</span></span>
+      <button id="auth-btn" class="btn" onclick="openAccountDrawer()" title="เข้าสู่ระบบ / จัดการสิทธิ์">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Sun (STL)</span>
+        <span id="auth-btn-label">Sign In</span>
       </button>
     </div>
   </div>
@@ -427,7 +430,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       <div>
         <div class="eyebrow">TEAM LEAVE OVERVIEW</div>
         <h1 class="page-title">Central Team Leave Calendar</h1>
-        <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกในเครื่อง</p>
+        <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกผ่าน Firebase</p>
       </div>
       <button class="btn btn-primary" onclick="alert('สร้างภาพ PNG สำหรับส่งเข้ากลุ่ม LINE เรียบร้อย')">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -440,7 +443,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>คน-วัน ที่ลาในระบบ</div>
         <div class="kpi-val" id="cal-stat-total">0<small>รายการ</small></div>
-        <div class="kpi-meta">บันทึกอัตโนมัติใน localStorage</div>
+        <div class="kpi-meta" id="cal-sync-meta">พร้อมซิงค์ข้ามเครื่อง (Firestore)</div>
       </div>
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานทั้งหมด</div>
@@ -643,19 +646,19 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
   <button class="theme-opt" data-t="bento" onclick="setTheme('bento', this)">Soft Bento</button>
 </div>
 
-<!-- Slide-over Drawer / Mobile Bottom Sheet -->
-<div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
+<!-- Leave Drawer / Mobile Bottom Sheet -->
+<div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeAllDrawers()"></div>
 <aside id="drawer" class="drawer hidden" aria-label="รายละเอียดวันลา">
   <div class="drawer-head">
     <h3 id="drawer-title">รายการลา</h3>
-    <button class="btn btn-icon" onclick="closeDrawer()" aria-label="ปิด">
+    <button class="btn btn-icon" onclick="closeAllDrawers()" aria-label="ปิด">
       <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="drawer-body">
     <div id="drawer-items" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="drawer-form">
-      <strong style="font-size:13px">เพิ่มรายการลาใหม่ (ซิงค์เข้าหน้า KPI อัตโนมัติ)</strong>
+      <strong style="font-size:13px">เพิ่มรายการลาใหม่ (ซิงค์เข้าหน้า KPI & Firebase)</strong>
       <select id="new-leave-name" class="select-ctrl" aria-label="เลือกพนักงาน"></select>
       <select id="new-leave-type" class="select-ctrl" aria-label="ประเภทการลา">
         <option value="AL">AL - ลาพักร้อน (สีน้ำเงิน)</option>
@@ -668,12 +671,251 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
   </div>
 </aside>
 
+<!-- Account & Super Admin Drawer -->
+<aside id="account-drawer" class="drawer hidden" aria-label="บัญชีผู้ใช้และสิทธิ์">
+  <div class="drawer-head">
+    <h3>บัญชีผู้ใช้ & สิทธิ์แอดมิน</h3>
+    <button class="btn btn-icon" onclick="closeAllDrawers()" aria-label="ปิด">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div id="account-status-card" class="drawer-item" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <strong id="account-name">ยังไม่ได้เข้าสู่ระบบ</strong>
+      <span id="account-email" style="font-size:12px;color:var(--text-secondary)">กรุณาเข้าสู่ระบบด้วย Google เพื่อซิงค์ข้อมูลข้ามเครื่อง</span>
+      <span id="account-role-badge" class="badge badge-warn">Guest / Local Only</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button id="btn-google-signin" class="btn btn-primary" style="flex:1" onclick="signInWithGoogle()">เข้าสู่ระบบด้วย Google</button>
+      <button id="btn-google-signout" class="btn hidden" style="flex:1" onclick="signOutGoogle()">ออกจากระบบ</button>
+    </div>
+    <div id="admin-panel" class="drawer-form hidden">
+      <strong style="font-size:13px">จัดการรายชื่อ Admin (เฉพาะ Super Admin)</strong>
+      <div id="admin-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;gap:6px">
+        <input id="new-admin-email" class="select-ctrl" type="email" placeholder="example@gmail.com" style="flex:1">
+        <button class="btn btn-primary" onclick="addAdminEmail()">เพิ่ม</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Firebase App / Auth / Firestore SDK (Compat for single-file GitHub Pages) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
 const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const MONTHS_SHORT_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const LEAVE_COLORS = { AL:'#2563EB', SL:'#E11D48', BL:'#D97706', OL:'#059669' };
 const LEAVE_STORAGE_KEY = 'lk_leave_events_v3';
 const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
+
+/* Firebase Configuration */
+const firebaseConfig = {
+  apiKey: "AIzaSyB3xrMNoOiwqBJqg24Kwof-KVtl6C1o-MY",
+  authDomain: "leave-kpi-hub.firebaseapp.com",
+  projectId: "leave-kpi-hub",
+  storageBucket: "leave-kpi-hub.firebasestorage.app",
+  messagingSenderId: "1056952196244",
+  appId: "1:1056952196244:web:fc051eccf599827bfe6881",
+  measurementId: "G-49NCXKEL60"
+};
+
+/* Super Admin Emails (lowercase for case-insensitive matching) */
+const SUPER_ADMINS = [
+  'anupong.sun1994@gmail.com',
+  'rapeephong.kh@gmail.com',
+  'sareeya.sy@gmail.com',
+  'jarintorn.vmkts@gmail.com'
+];
+
+let fbApp = null, auth = null, db = null;
+let currentUser = null;
+let adminEmails = [...SUPER_ADMINS];
+let unsubLeaves = null;
+let unsubAdmins = null;
+
+function isSuperAdmin(email) {
+  return !!email && SUPER_ADMINS.includes(email.toLowerCase());
+}
+function isAuthorizedEditor(email) {
+  if (!email) return false;
+  const lower = email.toLowerCase();
+  return SUPER_ADMINS.includes(lower) || adminEmails.includes(lower);
+}
+
+function setSyncStatus(mode, text) {
+  const pill = document.getElementById('fb-status-pill');
+  const label = document.getElementById('fb-status-text');
+  if (!pill || !label) return;
+  pill.classList.toggle('offline', mode !== 'live');
+  label.textContent = text;
+}
+
+function initFirebase() {
+  try {
+    if (typeof firebase === 'undefined') {
+      setSyncStatus('offline', 'Local Mode');
+      return;
+    }
+    fbApp = firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    setSyncStatus('offline', 'Ready (Sign In)');
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      updateAccountUI();
+      if (user) {
+        startRealtimeListeners();
+      } else {
+        stopRealtimeListeners();
+        setSyncStatus('offline', 'Local Mode');
+      }
+    });
+  } catch (err) {
+    console.warn('Firebase init fallback to local:', err);
+    setSyncStatus('offline', 'Local Mode');
+  }
+}
+
+function signInWithGoogle() {
+  if (!auth) return alert('ไม่สามารถเชื่อมต่อ Firebase Auth ได้');
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(err => {
+    alert('เข้าสู่ระบบไม่สำเร็จ: ' + err.message);
+  });
+}
+
+function signOutGoogle() {
+  if (!auth) return;
+  auth.signOut();
+}
+
+function startRealtimeListeners() {
+  stopRealtimeListeners();
+  if (!db) return;
+
+  setSyncStatus('live', 'Firebase Live');
+
+  // Listen to Leave Events collection (never reset at midnight)
+  unsubLeaves = db.collection('leaveEvents').onSnapshot(snapshot => {
+    const remote = {};
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        remote[doc.id] = data.items;
+      }
+    });
+    leaveEvents = remote;
+    saveLeaveEventsLocal();
+    renderCalendar();
+    renderKpiTeams();
+    if (!document.getElementById('drawer').classList.contains('hidden')) {
+      renderDrawerItems();
+    }
+  }, err => {
+    console.warn('Firestore leaveEvents error:', err);
+    setSyncStatus('offline', 'Read Local');
+  });
+
+  // Listen to Admins doc
+  unsubAdmins = db.collection('config').doc('admins').onSnapshot(doc => {
+    if (doc.exists && Array.isArray(doc.data().emails)) {
+      const list = doc.data().emails.map(e => String(e).toLowerCase());
+      adminEmails = Array.from(new Set([...SUPER_ADMINS, ...list]));
+    } else {
+      adminEmails = [...SUPER_ADMINS];
+    }
+    updateAccountUI();
+  }, err => {
+    console.warn('Firestore admins error:', err);
+  });
+}
+
+function stopRealtimeListeners() {
+  if (unsubLeaves) { unsubLeaves(); unsubLeaves = null; }
+  if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
+}
+
+function updateAccountUI() {
+  const btnLabel = document.getElementById('auth-btn-label');
+  const accName = document.getElementById('account-name');
+  const accEmail = document.getElementById('account-email');
+  const roleBadge = document.getElementById('account-role-badge');
+  const btnIn = document.getElementById('btn-google-signin');
+  const btnOut = document.getElementById('btn-google-signout');
+  const adminPanel = document.getElementById('admin-panel');
+
+  if (!currentUser) {
+    btnLabel.textContent = 'Sign In';
+    accName.textContent = 'ยังไม่ได้เข้าสู่ระบบ';
+    accEmail.textContent = 'กรุณาเข้าสู่ระบบด้วย Google เพื่อซิงค์ข้อมูลข้ามเครื่อง';
+    roleBadge.textContent = 'Guest / Local Only';
+    roleBadge.className = 'badge badge-warn';
+    btnIn.classList.remove('hidden');
+    btnOut.classList.add('hidden');
+    adminPanel.classList.add('hidden');
+    return;
+  }
+
+  const email = (currentUser.email || '').toLowerCase();
+  const isSuper = isSuperAdmin(email);
+  const isAdmin = isAuthorizedEditor(email);
+
+  btnLabel.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Account';
+  accName.textContent = currentUser.displayName || 'Google User';
+  accEmail.textContent = currentUser.email || '';
+  btnIn.classList.add('hidden');
+  btnOut.classList.remove('hidden');
+
+  if (isSuper) {
+    roleBadge.textContent = 'Super Admin';
+    roleBadge.className = 'badge badge-good';
+    adminPanel.classList.remove('hidden');
+    renderAdminList();
+  } else if (isAdmin) {
+    roleBadge.textContent = 'Admin';
+    roleBadge.className = 'badge badge-info';
+    adminPanel.classList.add('hidden');
+  } else {
+    roleBadge.textContent = 'Viewer (อ่านอย่างเดียว)';
+    roleBadge.className = 'badge badge-warn';
+    adminPanel.classList.add('hidden');
+  }
+}
+
+function renderAdminList() {
+  const el = document.getElementById('admin-list');
+  el.innerHTML = adminEmails.map(email => {
+    const locked = SUPER_ADMINS.includes(email);
+    return `
+      <div class="drawer-item" style="padding:8px 10px;font-size:12.5px">
+        <span style="word-break:break-all">${email}${locked ? ' <strong>(Super)</strong>' : ''}</span>
+        ${locked ? '' : `<button class="btn btn-icon" style="min-height:30px;width:30px" onclick="removeAdminEmail('${email}')" title="ลบ">×</button>`}
+      </div>`;
+  }).join('');
+}
+
+function addAdminEmail() {
+  if (!db || !currentUser || !isSuperAdmin(currentUser.email)) return;
+  const input = document.getElementById('new-admin-email');
+  const email = input.value.trim().toLowerCase();
+  if (!email || !email.includes('@')) return;
+  const updated = Array.from(new Set([...adminEmails, email]));
+  db.collection('config').doc('admins').set({ emails: updated }, { merge: true }).then(() => {
+    input.value = '';
+  }).catch(err => alert('บันทึกไม่สำเร็จ: ' + err.message));
+}
+
+function removeAdminEmail(email) {
+  if (!db || !currentUser || !isSuperAdmin(currentUser.email)) return;
+  const updated = adminEmails.filter(e => e !== email || SUPER_ADMINS.includes(e));
+  db.collection('config').doc('admins').set({ emails: updated }, { merge: true })
+    .catch(err => alert('ลบไม่สำเร็จ: ' + err.message));
+}
 
 function getBangkokDateStr() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -698,7 +940,6 @@ let activeDrawerDate = getBangkokDateStr();
 let activeTypes = new Set(['AL', 'SL', 'BL', 'OL']);
 
 // Complete Active Roster (46 Corporate Deals employees across Central + Central Team 1–6)
-// Excludes resigned: Napassorn Takamtham (T4) & Pramote Charoenrat (T5)
 const KPI_TEAMS = [
   {
     id: 'C0',
@@ -797,7 +1038,6 @@ function findTeamIdByMember(name) {
   return 'C0';
 }
 
-/* Single Source of Truth: Leave Events stored in localStorage (NEVER wiped by midnight KPI reset) */
 const DEFAULT_LEAVE_EVENTS = {
   '2026-12-14': [
     { name: 'Nalin Sombunying', type: 'AL', teamId: 'T1' },
@@ -818,16 +1058,16 @@ const DEFAULT_LEAVE_EVENTS = {
   ]
 };
 
-function loadLeaveEvents() {
+function loadLeaveEventsLocal() {
   try {
     const raw = localStorage.getItem(LEAVE_STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_LEAVE_EVENTS));
 }
-let leaveEvents = loadLeaveEvents();
+let leaveEvents = loadLeaveEventsLocal();
 
-function saveLeaveEvents() {
+function saveLeaveEventsLocal() {
   try {
     localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(leaveEvents));
   } catch (e) {}
@@ -849,8 +1089,21 @@ function setMemberLeaveForDate(dateStr, memberName, newLeave) {
       teamId: findTeamIdByMember(memberName)
     });
   }
-  if (leaveEvents[dateStr].length === 0) delete leaveEvents[dateStr];
-  saveLeaveEvents();
+  const items = leaveEvents[dateStr];
+  if (items.length === 0) delete leaveEvents[dateStr];
+  saveLeaveEventsLocal();
+
+  // Push to Firestore if signed in as Admin/Super Admin
+  if (db && currentUser && isAuthorizedEditor(currentUser.email)) {
+    const ref = db.collection('leaveEvents').doc(dateStr);
+    if (items.length === 0) {
+      ref.delete().catch(err => console.warn('Firestore delete error:', err));
+    } else {
+      ref.set({ items, updatedBy: currentUser.email, updatedAt: new Date().toISOString() })
+        .catch(err => console.warn('Firestore set error:', err));
+    }
+  }
+
   renderCalendar();
   renderKpiTeams();
   if (!document.getElementById('drawer').classList.contains('hidden') && activeDrawerDate === dateStr) {
@@ -953,7 +1206,7 @@ function renderCalendar() {
 
   if (calMode === 'month') {
     const grid = document.getElementById('cal-month-view');
-    const firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // Mon=0..Sun=6
+    const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     let html = ['จ','อ','พ','พฤ','ศ','ส','อา'].map(w => `<div class="cal-dow">${w}</div>`).join('');
     for (let i = 0; i < firstDow; i++) {
@@ -1030,7 +1283,6 @@ function renderKpiTeams() {
 
     const badgeCls = teamProd >= 100 ? 'badge-good' : teamProd >= 85 ? 'badge-warn' : 'badge-bad';
 
-    // Sync leave status from calendar for TODAY and sort anyone on leave to the bottom of their team
     const enriched = team.members.map(m => ({
       ...m,
       leave: getMemberLeaveForDate(todayStr, m.name)
@@ -1154,10 +1406,22 @@ function updateCalLabel() {
   const sub = document.getElementById('cal-subtitle');
   if (calMode === 'day') sub.textContent = `มุมมองรายวัน · ${d} ${m} ${y}`;
   else if (calMode === 'year') sub.textContent = `มุมมองรายปี · ปี ${y} · คลิกเลือกเดือนที่ต้องการ`;
-  else sub.textContent = `${m} ${y} · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกในเครื่อง`;
+  else sub.textContent = `${m} ${y} · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกผ่าน Firebase`;
 }
 
+function closeAllDrawers() {
+  document.getElementById('drawer-backdrop').classList.add('hidden');
+  document.getElementById('drawer').classList.add('hidden');
+  document.getElementById('account-drawer').classList.add('hidden');
+}
+function openAccountDrawer() {
+  closeAllDrawers();
+  updateAccountUI();
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('account-drawer').classList.remove('hidden');
+}
 function openDrawer(dateStr) {
+  closeAllDrawers();
   activeDrawerDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : getBangkokDateStr();
   document.getElementById('drawer-title').textContent = `รายการลา · ${formatThaiDate(activeDrawerDate)}`;
   renderDrawerItems();
@@ -1183,8 +1447,7 @@ function renderDrawerItems() {
   }).join('');
 }
 function closeDrawer() {
-  document.getElementById('drawer-backdrop').classList.add('hidden');
-  document.getElementById('drawer').classList.add('hidden');
+  closeAllDrawers();
 }
 function addLeaveItem() {
   const name = document.getElementById('new-leave-name').value;
@@ -1202,6 +1465,7 @@ populateEmployeeSelect();
 checkMidnightKpiReset(false);
 renderCalendar();
 renderKpiTeams();
+initFirebase();
 setInterval(() => checkMidnightKpiReset(true), 60000);
 </script>
 </body>
