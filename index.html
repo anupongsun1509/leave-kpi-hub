@@ -243,8 +243,10 @@ body {
 .cal-cell:hover { background: var(--bg-hover); }
 .cal-cell.weekend { background: var(--bg-subtle); }
 .cal-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
-.cal-cell.heat-mid { background: color-mix(in srgb, var(--accent) 5%, var(--bg-surface)); }
-.cal-cell.heat-high { background: color-mix(in srgb, var(--accent) 11%, var(--bg-surface)); }
+.cal-cell.heat-mid { background: rgba(234, 88, 12, 0.06); }
+.cal-cell.heat-high { background: rgba(234, 88, 12, 0.12); }
+html[data-theme="dark"] .cal-cell.heat-mid { background: rgba(249, 115, 22, 0.09); }
+html[data-theme="dark"] .cal-cell.heat-high { background: rgba(249, 115, 22, 0.16); }
 .cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .cal-today-badge { background: var(--accent); color: #fff; padding: 1px 7px; border-radius: var(--r-pill); font-size: 10.5px; }
 .cal-count { font-size: 10.5px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); padding: 1px 6px; border-radius: var(--r-pill); }
@@ -398,6 +400,22 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
 .modal-card p { margin: 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 
+.img-preview-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-md);
+  padding: 12px;
+  max-height: 60vh;
+  overflow: auto;
+  text-align: center;
+}
+.img-preview-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
+}
+
 .hidden { display: none !important; }
 
 @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -444,7 +462,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
         <h1 class="page-title">Central Team Leave Calendar</h1>
         <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกผ่าน Firebase</p>
       </div>
-      <button class="btn btn-primary" onclick="showToast('สร้างภาพ PNG สำหรับส่งเข้ากลุ่ม LINE เรียบร้อย', 'good')">
+      <button class="btn btn-primary" onclick="openImagePreview('cal-month-view', 'ตัวอย่างภาพปฏิทินการลาสำหรับส่ง LINE')">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>ส่งออก PNG</span>
       </button>
@@ -550,7 +568,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span>คัดลอกส่ง LINE</span>
         </button>
-        <button class="btn btn-primary" onclick="showToast('บันทึกรูปภาพตาราง KPI Daily เรียบร้อย', 'good')">
+        <button class="btn btn-primary" onclick="openImagePreview('kpi-teams-container', 'ตัวอย่างภาพตาราง KPI Daily สำหรับส่ง LINE')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>บันทึกรูปภาพ</span>
         </button>
@@ -759,8 +777,28 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
   </div>
 </div>
 
-<!-- SheetJS & Firebase SDK -->
+<!-- Image Preview Modal (Copy & Paste Only) -->
+<div id="image-preview-modal" class="modal-backdrop hidden" onclick="closeImagePreview()">
+  <div class="modal-card" style="width:min(760px, 100%)" onclick="event.stopPropagation()">
+    <h3 id="img-preview-title">ตัวอย่างภาพสำหรับส่ง LINE</h3>
+    <div id="img-preview-box" class="img-preview-box">
+      <div style="padding:32px;color:var(--text-muted)">กำลังสร้างภาพ...</div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0">
+      กด <strong>คัดลอกภาพ</strong> เพื่อวาง (Paste) ใน LINE ได้ทันที หรือกดค้างที่ภาพบนมือถือแล้วเลือกคัดลอก
+    </p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeImagePreview()">ปิด</button>
+      <button id="btn-copy-preview-img" class="btn btn-primary" onclick="copyPreviewImage()" disabled>
+        คัดลอกภาพ (Copy Image)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS, html2canvas & Firebase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -797,6 +835,7 @@ let adminEmails = [...SUPER_ADMINS];
 let unsubLeaves = null;
 let unsubAdmins = null;
 let confirmResolver = null;
+let lastPreviewBlob = null;
 
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -1517,7 +1556,7 @@ function handleImportLeaves() {
 function handleImportMeeting() {
   const file = document.getElementById('file-meeting').files[0];
   const st = document.getElementById('status-meeting');
-  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ RM Meeting Activity (TH) ก่อนครับ'; return showToast(st.textContent, 'warn'); }
+  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ RM Meeting Activity (TH) ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ RM Meeting Activity (TH) ก่อนครับ', 'warn'); }
   readSheetRows(file, (err, rows) => {
     if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
     let count = 0;
@@ -1539,7 +1578,7 @@ function handleImportMeeting() {
 function handleImportActuals() {
   const file = document.getElementById('file-actuals').files[0];
   const st = document.getElementById('status-actuals');
-  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Agent Historical Actuals (TH) ก่อนครับ'; return showToast(st.textContent, 'warn'); }
+  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Agent Historical Actuals (TH) ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ Agent Historical Actuals (TH) ก่อนครับ', 'warn'); }
   readSheetRows(file, (err, rows) => {
     if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
     let count = 0;
@@ -1561,6 +1600,49 @@ function handleImportActuals() {
     st.textContent = `อัปเดต Agent Actuals สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
   });
+}
+
+async function openImagePreview(targetId, title) {
+  const target = document.getElementById(targetId);
+  if (!target) return showToast('ไม่พบพื้นที่สำหรับสร้างภาพ', 'bad');
+
+  document.getElementById('img-preview-title').textContent = title;
+  const box = document.getElementById('img-preview-box');
+  const copyBtn = document.getElementById('btn-copy-preview-img');
+  box.innerHTML = '<div style="padding:32px;color:var(--text-muted)">กำลังสร้างภาพ...</div>';
+  copyBtn.disabled = true;
+  lastPreviewBlob = null;
+  document.getElementById('image-preview-modal').classList.remove('hidden');
+
+  try {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-surface').trim() || '#FFFFFF';
+    const canvas = await html2canvas(target, { scale: 2, backgroundColor: bg, useCORS: true, logging: false });
+    canvas.toBlob(blob => {
+      if (!blob) {
+        box.innerHTML = '<div style="padding:24px;color:var(--st-bad-fg)">ไม่สามารถสร้างภาพได้</div>';
+        return;
+      }
+      lastPreviewBlob = blob;
+      box.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Preview">`;
+      copyBtn.disabled = false;
+    }, 'image/png');
+  } catch (err) {
+    box.innerHTML = `<div style="padding:24px;color:var(--st-bad-fg)">เกิดข้อผิดพลาด: ${err.message}</div>`;
+  }
+}
+
+async function copyPreviewImage() {
+  if (!lastPreviewBlob) return;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastPreviewBlob })]);
+    showToast('คัดลอกภาพแล้ว! กดวาง (Paste) ใน LINE ได้ทันที', 'good');
+  } catch (err) {
+    showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ กรุณาคลิกขวาหรือกดค้างที่ภาพเพื่อคัดลอกครับ', 'warn');
+  }
+}
+
+function closeImagePreview() {
+  document.getElementById('image-preview-modal').classList.add('hidden');
 }
 
 initTheme();
