@@ -317,9 +317,15 @@ td.sticky-col { font-weight: 600; }
 .badge-bad  { background: var(--st-bad-bg); color: var(--st-bad-fg); }
 .badge-info { background: var(--st-info-bg); color: var(--st-info-fg); }
 .leave-sel {
-  font: inherit; font-size: 12px; font-weight: 600; padding: 4px 8px;
+  font: inherit; font-size: 12px; font-weight: 700; padding: 4px 8px;
   border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary);
+  cursor: pointer;
 }
+.leave-sel.lv-AL { background: var(--st-info-bg); color: var(--st-info-fg); border-color: var(--st-info-bd); }
+.leave-sel.lv-SL { background: var(--st-bad-bg); color: var(--st-bad-fg); border-color: var(--st-bad-bd); }
+.leave-sel.lv-BL { background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd); }
+.leave-sel.lv-OL { background: var(--st-good-bg); color: var(--st-good-fg); border-color: var(--st-good-bd); }
+tr.is-leave td.sticky-col { opacity: 0.92; }
 
 /* Unified Bottom Floating Dock */
 .bottom-dock {
@@ -589,7 +595,7 @@ td.sticky-col { font-weight: 600; }
       <div>
         <div class="eyebrow">DAILY SALES PERFORMANCE</div>
         <h1 class="page-title">KPI Daily <span>17 Dec 2026</span></h1>
-        <p class="page-sub">แสดงรายชื่อครบทั้ง 6 ทีม + Central (รวม 46 คน ไม่รวมพนักงานที่ลาออก) · Meetings Made &gt; 1 แสดงสีเขียว</p>
+        <p class="page-sub">ผู้ที่ลาในวันนั้นจะถูกจัดไว้ลำดับสุดท้ายของทีม พร้อมสีตัวอักษรการลาตรงกับหน้าปฏิทิน · Meetings Made &gt; 1 แสดงสีเขียว</p>
       </div>
       <div class="chip-row">
         <button class="btn" onclick="alert('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว')">
@@ -831,6 +837,16 @@ const KPI_TEAMS = [
   }
 ];
 
+function updateMemberLeave(teamId, memberName, newLeave) {
+  const team = KPI_TEAMS.find(t => t.id === teamId);
+  if (!team) return;
+  const member = team.members.find(m => m.name === memberName);
+  if (member) {
+    member.leave = newLeave;
+    renderKpiTeams();
+  }
+}
+
 function renderKpiTeams() {
   const filterVal = document.getElementById('kpi-team-filter')?.value || 'all';
   const teamsToShow = filterVal === 'all' ? KPI_TEAMS : KPI_TEAMS.filter(t => t.id === filterVal);
@@ -846,7 +862,14 @@ function renderKpiTeams() {
 
     const badgeCls = teamProd >= 100 ? 'badge-good' : teamProd >= 85 ? 'badge-warn' : 'badge-bad';
 
-    const rows = team.members.map(m => {
+    // Sort: active staff first, anyone on leave moved to the bottom of their team
+    const sortedMembers = [...team.members].sort((a, b) => {
+      const aLeave = a.leave && a.leave !== '-' ? 1 : 0;
+      const bLeave = b.leave && b.leave !== '-' ? 1 : 0;
+      return aLeave - bLeave;
+    });
+
+    const rows = sortedMembers.map(m => {
       const statusBadge = m.comp >= 2
         ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
         : m.comp === 1
@@ -854,8 +877,11 @@ function renderKpiTeams() {
           : '<span class="badge badge-bad">ไม่มี Meeting</span>';
       const prodBadge = m.prod >= 100 ? 'badge-good' : m.prod >= 85 ? 'badge-warn' : 'badge-bad';
       const madeCls = m.made > 1 ? ' class="made-high"' : '';
+      const leaveCls = m.leave && m.leave !== '-' ? ` lv-${m.leave}` : '';
+      const rowCls = m.leave && m.leave !== '-' ? ' class="is-leave"' : '';
+      const safeName = m.name.replace(/'/g, "\\'");
       return `
-        <tr>
+        <tr${rowCls}>
           <td class="sticky-col">${m.name}</td>
           <td>${statusBadge}</td>
           <td><strong>${m.comp}</strong></td>
@@ -863,12 +889,12 @@ function renderKpiTeams() {
           <td${madeCls}>${m.made}</td>
           <td><span class="badge ${prodBadge}">${m.prod.toFixed(2)}%</span></td>
           <td>
-            <select class="leave-sel">
-              <option${m.leave==='-'?' selected':''}>-</option>
-              <option${m.leave==='AL'?' selected':''}>AL</option>
-              <option${m.leave==='SL'?' selected':''}>SL</option>
-              <option${m.leave==='BL'?' selected':''}>BL</option>
-              <option${m.leave==='OL'?' selected':''}>OL</option>
+            <select class="leave-sel${leaveCls}" onchange="updateMemberLeave('${team.id}', '${safeName}', this.value)">
+              <option value="-"${m.leave==='-'?' selected':''}>-</option>
+              <option value="AL"${m.leave==='AL'?' selected':''}>AL</option>
+              <option value="SL"${m.leave==='SL'?' selected':''}>SL</option>
+              <option value="BL"${m.leave==='BL'?' selected':''}>BL</option>
+              <option value="OL"${m.leave==='OL'?' selected':''}>OL</option>
             </select>
           </td>
         </tr>`;
