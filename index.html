@@ -1201,7 +1201,7 @@ function setMemberLeaveForDate(dateStr, memberName, newLeave) {
 
 function resetKpiMetricsOnly() {
   KPI_TEAMS.forEach(team => {
-    team.members.forEach(m => { m.comp = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0.0; });
+    team.members.forEach(m => { m.comp = 0; m.scheduled = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0.0; });
   });
 }
 
@@ -1345,7 +1345,10 @@ function renderKpiTeams() {
       .sort((a, b) => (a.leave !== '-' ? 1 : 0) - (b.leave !== '-' ? 1 : 0));
 
     const rows = enriched.map(m => {
-      const statusBadge = m.comp >= 2 ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
+      const sched = Number(m.scheduled || 0);
+      const statusBadge = (sched > 0 && m.comp >= sched) ? `<span class="badge badge-good">ปิด Meeting แล้ว (${m.comp}/${sched})</span>`
+        : sched > 0 ? `<span class="badge badge-warn">มี Meeting วันนี้ (${sched})</span>`
+        : m.comp >= 2 ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
         : m.comp === 1 ? '<span class="badge badge-warn">มี Meeting 1 ราย</span>'
         : '<span class="badge badge-bad">ไม่มี Meeting</span>';
       const prodBadge = m.prod >= 100 ? 'badge-good' : m.prod >= 85 ? 'badge-warn' : 'badge-bad';
@@ -1627,15 +1630,15 @@ function handleImportMeeting() {
       const found = findMemberObj(rawName);
       if (!found) return;
       const rawComp = getCol(r, ['Meetings completed', 'Meeting completed', 'Completed']);
-      const rawMade = getCol(r, ['Meetings made', 'Meeting made', 'Made', 'Total meetings scheduled']);
+      const rawSched = getCol(r, ['Total meetings scheduled', 'Meetings scheduled', 'Scheduled']);
       const comp = rawComp === '' || rawComp === undefined ? NaN : Number(rawComp);
-      const made = rawMade === '' || rawMade === undefined ? NaN : Number(rawMade);
+      const sched = rawSched === '' || rawSched === undefined ? NaN : Number(rawSched);
       if (!Number.isNaN(comp)) found.member.comp = comp;
-      if (!Number.isNaN(made)) found.member.made = made;
+      if (!Number.isNaN(sched)) found.member.scheduled = sched;
       count++;
     });
     renderKpiTeams();
-    st.textContent = `อัปเดต Meeting Activity สำเร็จ ${count} คน`;
+    st.textContent = `อัปเดต Meeting Status สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
   });
 }
