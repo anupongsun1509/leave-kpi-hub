@@ -412,7 +412,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
     </div>
     <div class="top-right">
       <span class="status-pill"><span class="status-dot"></span>Live STL</span>
-      <button class="btn" onclick="openDrawer('17 ธันวาคม 2026')" title="ตั้งค่า">
+      <button class="btn" onclick="openDrawer(getBangkokDateStr())" title="จัดการวันลาวันนี้">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Sun (STL)</span>
       </button>
@@ -427,7 +427,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       <div>
         <div class="eyebrow">TEAM LEAVE OVERVIEW</div>
         <h1 class="page-title">Central Team Leave Calendar</h1>
-        <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · รวม 228 วัน (คน-วัน) · คลิกที่วันใดก็ได้เพื่อเปิดแถบจัดการด้านข้าง</p>
+        <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกในเครื่อง</p>
       </div>
       <button class="btn btn-primary" onclick="alert('สร้างภาพ PNG สำหรับส่งเข้ากลุ่ม LINE เรียบร้อย')">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -438,9 +438,9 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
     <!-- Bento KPI Summary -->
     <div class="kpi-grid">
       <div class="card">
-        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>คน-วัน ที่ลาในเดือนนี้</div>
-        <div class="kpi-val">228<small>วัน</small></div>
-        <div class="kpi-meta">จากโควตารวม 340 วัน (67%)</div>
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>คน-วัน ที่ลาในระบบ</div>
+        <div class="kpi-val" id="cal-stat-total">0<small>รายการ</small></div>
+        <div class="kpi-meta">บันทึกอัตโนมัติใน localStorage</div>
       </div>
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานทั้งหมด</div>
@@ -448,23 +448,23 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
         <div class="kpi-meta">ครอบคลุม Central Team 1–6</div>
       </div>
       <div class="card">
-        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>ลาพร้อมกันสูงสุด</div>
-        <div class="kpi-val">46<small>คน</small></div>
-        <div class="kpi-meta">วันที่ 30 ธันวาคม 2026</div>
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>ลาวันนี้ (ซิงค์เข้า KPI)</div>
+        <div class="kpi-val" id="cal-stat-today">0<small>คน</small></div>
+        <div class="kpi-meta" id="cal-stat-today-date">17 ธันวาคม 2026</div>
       </div>
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>สัดส่วนประเภทการลา</div>
-        <div class="progress-bar">
-          <span style="width:79%;background:#2563EB"></span>
-          <span style="width:7%;background:#E11D48"></span>
-          <span style="width:7%;background:#D97706"></span>
-          <span style="width:7%;background:#059669"></span>
+        <div class="progress-bar" id="cal-ratio-bar">
+          <span style="width:25%;background:#2563EB"></span>
+          <span style="width:25%;background:#E11D48"></span>
+          <span style="width:25%;background:#D97706"></span>
+          <span style="width:25%;background:#059669"></span>
         </div>
-        <div class="ratio-legend">
-          <span><strong style="color:#2563EB">AL</strong> 182</span>
-          <span><strong style="color:#E11D48">SL</strong> 15</span>
-          <span><strong style="color:#D97706">BL</strong> 15</span>
-          <span><strong style="color:#059669">OL</strong> 15</span>
+        <div class="ratio-legend" id="cal-ratio-legend">
+          <span><strong style="color:#2563EB">AL</strong> 0</span>
+          <span><strong style="color:#E11D48">SL</strong> 0</span>
+          <span><strong style="color:#D97706">BL</strong> 0</span>
+          <span><strong style="color:#059669">OL</strong> 0</span>
         </div>
       </div>
     </div>
@@ -472,13 +472,13 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
     <!-- Filter Strip -->
     <div class="card filter-bar">
       <div class="chip-row">
-        <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
-        <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#E11D48">SL</span>ลาป่วย</button>
-        <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#D97706">BL</span>ลากิจ</button>
-        <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#059669">OL</span>วันชดเชย</button>
+        <button class="filter-pill active" data-type="AL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
+        <button class="filter-pill active" data-type="SL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#E11D48">SL</span>ลาป่วย</button>
+        <button class="filter-pill active" data-type="BL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#D97706">BL</span>ลากิจ</button>
+        <button class="filter-pill active" data-type="OL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#059669">OL</span>วันชดเชย</button>
       </div>
       <div class="chip-row">
-        <select id="team-filter" class="select-ctrl" aria-label="กรองทีม">
+        <select id="team-filter" class="select-ctrl" aria-label="กรองทีม" onchange="renderCalendar()">
           <option value="all">ทุกทีม (Central Team 1–6)</option>
           <optgroup label="STL - Anupong Sunyalux (Sun)">
             <option value="C0">Central · Janejira Jehlee</option>
@@ -521,68 +521,10 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       </div>
 
       <!-- Month View -->
-      <div id="cal-month-view" class="calendar-grid">
-        <div class="cal-dow">จ</div><div class="cal-dow">อ</div><div class="cal-dow">พ</div>
-        <div class="cal-dow">พฤ</div><div class="cal-dow">ศ</div><div class="cal-dow">ส</div><div class="cal-dow">อา</div>
-
-        <div class="cal-cell heat-mid" onclick="openDrawer('14 ธันวาคม 2026')">
-          <div class="cal-head"><span>14 ธ.ค.</span><span class="cal-count">3 คน</span></div>
-          <div class="cal-list">
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Noina</div>
-            <div class="leave-item leave-sl"><b style="background:#E11D48">SL</b>Bam</div>
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Yah</div>
-          </div>
-        </div>
-        <div class="cal-cell" onclick="openDrawer('15 ธันวาคม 2026')">
-          <div class="cal-head"><span>15 ธ.ค.</span><span class="cal-count">1 คน</span></div>
-          <div class="cal-list">
-            <div class="leave-item leave-sl"><b style="background:#E11D48">SL</b>Muay</div>
-          </div>
-        </div>
-        <div class="cal-cell empty-mobile" onclick="openDrawer('16 ธันวาคม 2026')">
-          <div class="cal-head"><span>16 ธ.ค.</span></div>
-        </div>
-        <div class="cal-cell today heat-high" onclick="openDrawer('17 ธันวาคม 2026')">
-          <div class="cal-head"><span class="cal-today-badge">17 ธ.ค. วันนี้</span><span class="cal-count">5 คน</span></div>
-          <div class="cal-list">
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Mod</div>
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Bam</div>
-            <div class="leave-item leave-bl"><b style="background:#D97706">BL</b>Justin</div>
-            <div class="leave-item leave-ol"><b style="background:#059669">OL</b>Tan</div>
-          </div>
-        </div>
-        <div class="cal-cell" onclick="openDrawer('18 ธันวาคม 2026')">
-          <div class="cal-head"><span>18 ธ.ค.</span><span class="cal-count">2 คน</span></div>
-          <div class="cal-list">
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>King</div>
-            <div class="leave-item leave-al"><b style="background:#2563EB">AL</b>Noey</div>
-          </div>
-        </div>
-        <div class="cal-cell weekend empty-mobile" onclick="openDrawer('19 ธันวาคม 2026')">
-          <div class="cal-head"><span>19 ธ.ค.</span></div>
-        </div>
-        <div class="cal-cell weekend empty-mobile" onclick="openDrawer('20 ธันวาคม 2026')">
-          <div class="cal-head"><span>20 ธ.ค.</span></div>
-          <div class="ph-band">ตัวอย่างวันหยุด (PH)</div>
-        </div>
-      </div>
+      <div id="cal-month-view" class="calendar-grid"></div>
 
       <!-- Day View -->
-      <div id="cal-day-view" class="day-detail-card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <strong style="font-size:16px" id="day-view-title">พฤหัสบดีที่ 17 ธันวาคม 2026</strong>
-          <button class="btn btn-primary" onclick="openDrawer('17 ธันวาคม 2026')">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>เพิ่มวันลาวันนี้</span>
-          </button>
-        </div>
-        <div class="day-detail-list">
-          <div class="leave-item leave-al" style="padding:10px 12px"><b style="background:#2563EB">AL</b>Pinij Leartpoonyapa (Mod) · เต็มวัน</div>
-          <div class="leave-item leave-al" style="padding:10px 12px"><b style="background:#2563EB">AL</b>Veeraya Sananrueangsak (Bam) · เต็มวัน</div>
-          <div class="leave-item leave-bl" style="padding:10px 12px"><b style="background:#D97706">BL</b>Justin · ครึ่งวันเช้า</div>
-          <div class="leave-item leave-ol" style="padding:10px 12px"><b style="background:#059669">OL</b>Tan · เต็มวัน</div>
-        </div>
-      </div>
+      <div id="cal-day-view" class="day-detail-card hidden"></div>
 
       <!-- Year View -->
       <div id="cal-year-view" class="year-grid hidden"></div>
@@ -595,7 +537,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
       <div>
         <div class="eyebrow">DAILY SALES PERFORMANCE</div>
         <h1 class="page-title">KPI Daily <span id="kpi-date-label">17 Dec 2026</span></h1>
-        <p class="page-sub">ตัวเลข KPI รีเซ็ตอัตโนมัติทุกเที่ยงคืน (00:00 น.) โดยไม่กระทบข้อมูลวันลา · Meetings Made &gt; 1 แสดงสีเขียว</p>
+        <p class="page-sub">ซิงค์วันลาจากปฏิทินอัตโนมัติ · ผู้ที่ลาจะไปอยู่ลำดับสุดท้ายของทีม · ตัวเลข KPI รีเซ็ตทุกเที่ยงคืน (00:00 น.)</p>
       </div>
       <div class="chip-row">
         <button class="btn" onclick="alert('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว')">
@@ -680,7 +622,7 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
     <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
     <span class="dock-label">นำเข้า</span>
   </button>
-  <button class="dock-btn" onclick="openDrawer('17 ธันวาคม 2026')" title="แก้ไขวันลา">
+  <button class="dock-btn" onclick="openDrawer(getBangkokDateStr())" title="แก้ไขวันลา">
     <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
     <span class="dock-label">แก้ไข</span>
   </button>
@@ -705,34 +647,21 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
 <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
 <aside id="drawer" class="drawer hidden" aria-label="รายละเอียดวันลา">
   <div class="drawer-head">
-    <h3 id="drawer-title">รายการลา · 17 ธันวาคม 2026</h3>
+    <h3 id="drawer-title">รายการลา</h3>
     <button class="btn btn-icon" onclick="closeDrawer()" aria-label="ปิด">
       <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="drawer-body">
-    <div id="drawer-items" style="display:flex;flex-direction:column;gap:8px">
-      <div class="drawer-item">
-        <span><strong style="color:#2563EB">AL</strong> · Pinij Leartpoonyapa (Mod)</span>
-        <button class="btn btn-icon" style="min-height:34px;width:34px" onclick="this.parentElement.remove()" title="ลบ">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        </button>
-      </div>
-      <div class="drawer-item">
-        <span><strong style="color:#2563EB">AL</strong> · Veeraya Sananrueangsak (Bam)</span>
-        <button class="btn btn-icon" style="min-height:34px;width:34px" onclick="this.parentElement.remove()" title="ลบ">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        </button>
-      </div>
-    </div>
+    <div id="drawer-items" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="drawer-form">
-      <strong style="font-size:13px">เพิ่มรายการลาใหม่</strong>
-      <input id="new-leave-name" class="select-ctrl" type="text" placeholder="ชื่อพนักงาน เช่น Peach">
-      <select id="new-leave-type" class="select-ctrl">
-        <option value="AL">AL - ลาพักร้อน</option>
-        <option value="SL">SL - ลาป่วย</option>
-        <option value="BL">BL - ลากิจ</option>
-        <option value="OL">OL - วันชดเชย</option>
+      <strong style="font-size:13px">เพิ่มรายการลาใหม่ (ซิงค์เข้าหน้า KPI อัตโนมัติ)</strong>
+      <select id="new-leave-name" class="select-ctrl" aria-label="เลือกพนักงาน"></select>
+      <select id="new-leave-type" class="select-ctrl" aria-label="ประเภทการลา">
+        <option value="AL">AL - ลาพักร้อน (สีน้ำเงิน)</option>
+        <option value="SL">SL - ลาป่วย (สีแดง)</option>
+        <option value="BL">BL - ลากิจ (สีส้มเหลือง)</option>
+        <option value="OL">OL - วันชดเชย (สีเขียว)</option>
       </select>
       <button class="btn btn-primary" onclick="addLeaveItem()">บันทึกวันลา</button>
     </div>
@@ -741,8 +670,32 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
 
 <script>
 const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_SHORT_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const LEAVE_COLORS = { AL:'#2563EB', SL:'#E11D48', BL:'#D97706', OL:'#059669' };
+const LEAVE_STORAGE_KEY = 'lk_leave_events_v3';
+const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
+
+function getBangkokDateStr() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date()); // YYYY-MM-DD
+}
+function formatThaiDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return `${d} ${MONTHS_TH[m - 1]} ${y}`;
+}
+function formatBangkokDisplayDate() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    day: 'numeric', month: 'short', year: 'numeric'
+  }).format(new Date());
+}
+
 let curDate = new Date(2026, 11, 17);
 let calMode = 'month';
+let activeDrawerDate = getBangkokDateStr();
+let activeTypes = new Set(['AL', 'SL', 'BL', 'OL']);
 
 // Complete Active Roster (46 Corporate Deals employees across Central + Central Team 1–6)
 // Excludes resigned: Napassorn Takamtham (T4) & Pramote Charoenrat (T5)
@@ -751,116 +704,165 @@ const KPI_TEAMS = [
     id: 'C0',
     title: 'Central · STL Anupong Sunyalux (Sun)',
     members: [
-      { name: 'Janejira Jehlee', comp: 2, ans: 31, noAns: 85, leads: 205, made: 2, prod: 104.5, leave: '-' }
+      { name: 'Janejira Jehlee', comp: 2, ans: 31, noAns: 85, leads: 205, made: 2, prod: 104.5 }
     ]
   },
   {
     id: 'T1',
     title: 'Central Team 1 · Janewit Wongson (Jane)',
     members: [
-      { name: 'Darin Chagped (Peach)', comp: 3, ans: 35, noAns: 104, leads: 245, made: 3, prod: 119.8, leave: '-' },
-      { name: 'Pinij Leartpoonyapa (Mod)', comp: 4, ans: 38, noAns: 92, leads: 240, made: 4, prod: 134.2, leave: 'AL' },
-      { name: 'Veeraya Sananrueangsak (Bam)', comp: 0, ans: 0, noAns: 0, leads: 0, made: 0, prod: 0.0, leave: 'AL' },
-      { name: 'Wethaga Asaneewuthikorn (View)', comp: 1, ans: 29, noAns: 88, leads: 210, made: 1, prod: 88.5, leave: '-' },
-      { name: 'Vintita Sunmin', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 106.0, leave: '-' },
-      { name: 'Sittichot Thamsawet', comp: 2, ans: 30, noAns: 86, leads: 200, made: 1, prod: 96.4, leave: '-' },
-      { name: 'Supaporn Putawong', comp: 3, ans: 34, noAns: 95, leads: 225, made: 3, prod: 115.2, leave: '-' },
-      { name: 'Saritpong Poyprakhon', comp: 1, ans: 27, noAns: 80, leads: 195, made: 1, prod: 84.0, leave: '-' },
-      { name: 'Poommin Bunterng', comp: 2, ans: 33, noAns: 91, leads: 218, made: 2, prod: 102.8, leave: '-' },
-      { name: 'Nalin Sombunying', comp: 2, ans: 31, noAns: 89, leads: 212, made: 2, prod: 101.5, leave: '-' }
+      { name: 'Darin Chagped (Peach)', comp: 3, ans: 35, noAns: 104, leads: 245, made: 3, prod: 119.8 },
+      { name: 'Pinij Leartpoonyapa (Mod)', comp: 4, ans: 38, noAns: 92, leads: 240, made: 4, prod: 134.2 },
+      { name: 'Veeraya Sananrueangsak (Bam)', comp: 0, ans: 0, noAns: 0, leads: 0, made: 0, prod: 0.0 },
+      { name: 'Wethaga Asaneewuthikorn (View)', comp: 1, ans: 29, noAns: 88, leads: 210, made: 1, prod: 88.5 },
+      { name: 'Vintita Sunmin', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 106.0 },
+      { name: 'Sittichot Thamsawet', comp: 2, ans: 30, noAns: 86, leads: 200, made: 1, prod: 96.4 },
+      { name: 'Supaporn Putawong', comp: 3, ans: 34, noAns: 95, leads: 225, made: 3, prod: 115.2 },
+      { name: 'Saritpong Poyprakhon', comp: 1, ans: 27, noAns: 80, leads: 195, made: 1, prod: 84.0 },
+      { name: 'Poommin Bunterng', comp: 2, ans: 33, noAns: 91, leads: 218, made: 2, prod: 102.8 },
+      { name: 'Nalin Sombunying', comp: 2, ans: 31, noAns: 89, leads: 212, made: 2, prod: 101.5 }
     ]
   },
   {
     id: 'T2',
     title: 'Central Team 2 · Thanyakarn Athichotrungwit (Yim)',
     members: [
-      { name: 'Supalak Mekkhuntod', comp: 2, ans: 32, noAns: 88, leads: 210, made: 2, prod: 105.0, leave: '-' },
-      { name: 'Puwanat Kerdsing', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 89.2, leave: '-' },
-      { name: 'Natthaya Phakaew', comp: 3, ans: 36, noAns: 97, leads: 232, made: 3, prod: 118.4, leave: '-' },
-      { name: 'Sureerat Thongbor', comp: 2, ans: 30, noAns: 84, leads: 204, made: 2, prod: 100.6, leave: '-' },
-      { name: 'Chanya Siriraksa', comp: 2, ans: 31, noAns: 86, leads: 206, made: 1, prod: 95.8, leave: '-' },
-      { name: 'Dhonnaya Ariyahthaveepakdee', comp: 3, ans: 34, noAns: 93, leads: 222, made: 2, prod: 110.2, leave: '-' }
+      { name: 'Supalak Mekkhuntod', comp: 2, ans: 32, noAns: 88, leads: 210, made: 2, prod: 105.0 },
+      { name: 'Puwanat Kerdsing', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 89.2 },
+      { name: 'Natthaya Phakaew', comp: 3, ans: 36, noAns: 97, leads: 232, made: 3, prod: 118.4 },
+      { name: 'Sureerat Thongbor', comp: 2, ans: 30, noAns: 84, leads: 204, made: 2, prod: 100.6 },
+      { name: 'Chanya Siriraksa', comp: 2, ans: 31, noAns: 86, leads: 206, made: 1, prod: 95.8 },
+      { name: 'Dhonnaya Ariyahthaveepakdee', comp: 3, ans: 34, noAns: 93, leads: 222, made: 2, prod: 110.2 }
     ]
   },
   {
     id: 'T3',
     title: 'Central Team 3 · Veeraya Atthasetthakorn (Kaioou)',
     members: [
-      { name: 'Wipada Yangkruea', comp: 2, ans: 31, noAns: 88, leads: 212, made: 2, prod: 102.0, leave: '-' },
-      { name: 'Pajaree Sinthunava', comp: 1, ans: 29, noAns: 81, leads: 196, made: 1, prod: 91.5, leave: '-' },
-      { name: 'Ratchaprapa Rattanaburee', comp: 3, ans: 35, noAns: 96, leads: 228, made: 3, prod: 116.0, leave: '-' },
-      { name: 'Jeerawan Kwanmuang', comp: 2, ans: 30, noAns: 85, leads: 205, made: 2, prod: 101.2, leave: '-' },
-      { name: 'Ardnarong Panchamnankar', comp: 2, ans: 32, noAns: 89, leads: 214, made: 1, prod: 97.4, leave: '-' },
-      { name: 'Ronnakorn Maichai', comp: 3, ans: 34, noAns: 92, leads: 224, made: 2, prod: 109.8, leave: '-' },
-      { name: 'Natchapol Chaisiri', comp: 1, ans: 28, noAns: 79, leads: 190, made: 1, prod: 86.5, leave: '-' },
-      { name: 'Supanat Thongdee', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 103.4, leave: '-' }
+      { name: 'Wipada Yangkruea', comp: 2, ans: 31, noAns: 88, leads: 212, made: 2, prod: 102.0 },
+      { name: 'Pajaree Sinthunava', comp: 1, ans: 29, noAns: 81, leads: 196, made: 1, prod: 91.5 },
+      { name: 'Ratchaprapa Rattanaburee', comp: 3, ans: 35, noAns: 96, leads: 228, made: 3, prod: 116.0 },
+      { name: 'Jeerawan Kwanmuang', comp: 2, ans: 30, noAns: 85, leads: 205, made: 2, prod: 101.2 },
+      { name: 'Ardnarong Panchamnankar', comp: 2, ans: 32, noAns: 89, leads: 214, made: 1, prod: 97.4 },
+      { name: 'Ronnakorn Maichai', comp: 3, ans: 34, noAns: 92, leads: 224, made: 2, prod: 109.8 },
+      { name: 'Natchapol Chaisiri', comp: 1, ans: 28, noAns: 79, leads: 190, made: 1, prod: 86.5 },
+      { name: 'Supanat Thongdee', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 103.4 }
     ]
   },
   {
     id: 'T4',
     title: 'Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)',
     members: [
-      { name: 'Ekapon Suntornwetchchaphong', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 102.5, leave: '-' },
-      { name: 'Pisamai Mahawong', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 114.6, leave: '-' },
-      { name: 'Nucharee Kawcharoen', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 88.9, leave: '-' },
-      { name: 'Patorn Pusri', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 104.2, leave: '-' },
-      { name: 'Naruntorn Meetaem', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 96.0, leave: '-' },
-      { name: 'Supawit Khrueatiao', comp: 3, ans: 34, noAns: 91, leads: 220, made: 2, prod: 111.0, leave: '-' },
-      { name: 'Ratchaneegorn Nawongduang', comp: 2, ans: 31, noAns: 88, leads: 210, made: 2, prod: 101.8, leave: '-' },
-      { name: 'Theekhayu Wangweera', comp: 1, ans: 27, noAns: 80, leads: 192, made: 1, prod: 85.4, leave: '-' }
+      { name: 'Ekapon Suntornwetchchaphong', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 102.5 },
+      { name: 'Pisamai Mahawong', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 114.6 },
+      { name: 'Nucharee Kawcharoen', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 88.9 },
+      { name: 'Patorn Pusri', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 104.2 },
+      { name: 'Naruntorn Meetaem', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 96.0 },
+      { name: 'Supawit Khrueatiao', comp: 3, ans: 34, noAns: 91, leads: 220, made: 2, prod: 111.0 },
+      { name: 'Ratchaneegorn Nawongduang', comp: 2, ans: 31, noAns: 88, leads: 210, made: 2, prod: 101.8 },
+      { name: 'Theekhayu Wangweera', comp: 1, ans: 27, noAns: 80, leads: 192, made: 1, prod: 85.4 }
     ]
   },
   {
     id: 'T5',
     title: 'Central Team 5 · Kanisorn Yotthikai (King)',
     members: [
-      { name: 'Siriporn Neamsupap', comp: 2, ans: 32, noAns: 88, leads: 212, made: 2, prod: 104.0, leave: '-' },
-      { name: 'Hatairat Taweeratchawalerd', comp: 3, ans: 35, noAns: 95, leads: 228, made: 3, prod: 116.5, leave: '-' },
-      { name: 'Chanphen Champeng', comp: 1, ans: 29, noAns: 83, leads: 200, made: 1, prod: 90.2, leave: '-' },
-      { name: 'Veerada Khunthong', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 102.6, leave: '-' },
-      { name: 'Phetcharat Chaiyamon', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 95.5, leave: '-' },
-      { name: 'Warawit Kunnika', comp: 3, ans: 34, noAns: 92, leads: 222, made: 2, prod: 110.4, leave: '-' },
-      { name: 'Sinettra Luansuksan', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 101.2, leave: '-' }
+      { name: 'Siriporn Neamsupap', comp: 2, ans: 32, noAns: 88, leads: 212, made: 2, prod: 104.0 },
+      { name: 'Hatairat Taweeratchawalerd', comp: 3, ans: 35, noAns: 95, leads: 228, made: 3, prod: 116.5 },
+      { name: 'Chanphen Champeng', comp: 1, ans: 29, noAns: 83, leads: 200, made: 1, prod: 90.2 },
+      { name: 'Veerada Khunthong', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 102.6 },
+      { name: 'Phetcharat Chaiyamon', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 95.5 },
+      { name: 'Warawit Kunnika', comp: 3, ans: 34, noAns: 92, leads: 222, made: 2, prod: 110.4 },
+      { name: 'Sinettra Luansuksan', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 101.2 }
     ]
   },
   {
     id: 'T6',
     title: 'Central Team 6 · Kannika Sa-Nguansai (Tip)',
     members: [
-      { name: 'Thanakrid Wongkarat', comp: 2, ans: 31, noAns: 87, leads: 210, made: 2, prod: 103.5, leave: '-' },
-      { name: 'Wasuthorn Tharee', comp: 1, ans: 28, noAns: 81, leads: 196, made: 1, prod: 89.8, leave: '-' },
-      { name: 'Thanakan Taweepansurn', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 115.0, leave: '-' },
-      { name: 'Kaveena Boonsod', comp: 2, ans: 32, noAns: 89, leads: 214, made: 2, prod: 104.8, leave: '-' },
-      { name: 'Bussarin Changake', comp: 2, ans: 30, noAns: 84, leads: 202, made: 1, prod: 96.2, leave: '-' },
-      { name: 'Danayagan Kerna', comp: 2, ans: 31, noAns: 86, leads: 208, made: 2, prod: 102.0, leave: '-' }
+      { name: 'Thanakrid Wongkarat', comp: 2, ans: 31, noAns: 87, leads: 210, made: 2, prod: 103.5 },
+      { name: 'Wasuthorn Tharee', comp: 1, ans: 28, noAns: 81, leads: 196, made: 1, prod: 89.8 },
+      { name: 'Thanakan Taweepansurn', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 115.0 },
+      { name: 'Kaveena Boonsod', comp: 2, ans: 32, noAns: 89, leads: 214, made: 2, prod: 104.8 },
+      { name: 'Bussarin Changake', comp: 2, ans: 30, noAns: 84, leads: 202, made: 1, prod: 96.2 },
+      { name: 'Danayagan Kerna', comp: 2, ans: 31, noAns: 86, leads: 208, made: 2, prod: 102.0 }
     ]
   }
 ];
 
-/* Midnight KPI Auto-Reset (Bangkok Time UTC+7) — NEVER touches leave status */
-const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
-function getBangkokDateStr() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Bangkok',
-    year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date()); // YYYY-MM-DD
+function findTeamIdByMember(name) {
+  for (const t of KPI_TEAMS) {
+    if (t.members.some(m => m.name === name)) return t.id;
+  }
+  return 'C0';
 }
-function formatBangkokDisplayDate() {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Bangkok',
-    day: 'numeric', month: 'short', year: 'numeric'
-  }).format(new Date());
+
+/* Single Source of Truth: Leave Events stored in localStorage (NEVER wiped by midnight KPI reset) */
+const DEFAULT_LEAVE_EVENTS = {
+  '2026-12-14': [
+    { name: 'Nalin Sombunying', type: 'AL', teamId: 'T1' },
+    { name: 'Veeraya Sananrueangsak (Bam)', type: 'SL', teamId: 'T1' }
+  ],
+  '2026-12-15': [
+    { name: 'Supaporn Putawong', type: 'SL', teamId: 'T1' }
+  ],
+  '2026-12-17': [
+    { name: 'Pinij Leartpoonyapa (Mod)', type: 'AL', teamId: 'T1' },
+    { name: 'Veeraya Sananrueangsak (Bam)', type: 'AL', teamId: 'T1' },
+    { name: 'Patorn Pusri', type: 'BL', teamId: 'T4' },
+    { name: 'Thanakrid Wongkarat', type: 'OL', teamId: 'T6' }
+  ],
+  '2026-12-18': [
+    { name: 'Warawit Kunnika', type: 'AL', teamId: 'T5' },
+    { name: 'Kaveena Boonsod', type: 'AL', teamId: 'T6' }
+  ]
+};
+
+function loadLeaveEvents() {
+  try {
+    const raw = localStorage.getItem(LEAVE_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_LEAVE_EVENTS));
 }
+let leaveEvents = loadLeaveEvents();
+
+function saveLeaveEvents() {
+  try {
+    localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(leaveEvents));
+  } catch (e) {}
+}
+
+function getMemberLeaveForDate(dateStr, memberName) {
+  const list = leaveEvents[dateStr] || [];
+  const found = list.find(ev => ev.name === memberName);
+  return found ? found.type : '-';
+}
+
+function setMemberLeaveForDate(dateStr, memberName, newLeave) {
+  if (!leaveEvents[dateStr]) leaveEvents[dateStr] = [];
+  leaveEvents[dateStr] = leaveEvents[dateStr].filter(ev => ev.name !== memberName);
+  if (newLeave && newLeave !== '-') {
+    leaveEvents[dateStr].push({
+      name: memberName,
+      type: newLeave,
+      teamId: findTeamIdByMember(memberName)
+    });
+  }
+  if (leaveEvents[dateStr].length === 0) delete leaveEvents[dateStr];
+  saveLeaveEvents();
+  renderCalendar();
+  renderKpiTeams();
+  if (!document.getElementById('drawer').classList.contains('hidden') && activeDrawerDate === dateStr) {
+    renderDrawerItems();
+  }
+}
+
+/* Midnight KPI Auto-Reset (Bangkok Time UTC+7) — NEVER touches leaveEvents */
 function resetKpiMetricsOnly() {
   KPI_TEAMS.forEach(team => {
     team.members.forEach(m => {
-      m.comp = 0;
-      m.ans = 0;
-      m.noAns = 0;
-      m.leads = 0;
-      m.made = 0;
-      m.prod = 0.0;
-      // Leave status (m.leave) is explicitly preserved!
+      m.comp = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0.0;
     });
   });
 }
@@ -873,23 +875,147 @@ function checkMidnightKpiReset(forceRender = false) {
   if (lastDate && lastDate !== todayStr) {
     resetKpiMetricsOnly();
     localStorage.setItem(KPI_DATE_KEY, todayStr);
-    if (forceRender) renderKpiTeams();
+    if (forceRender) {
+      renderCalendar();
+      renderKpiTeams();
+    }
   } else if (!lastDate) {
     localStorage.setItem(KPI_DATE_KEY, todayStr);
   }
 }
 
-function updateMemberLeave(teamId, memberName, newLeave) {
-  const team = KPI_TEAMS.find(t => t.id === teamId);
-  if (!team) return;
-  const member = team.members.find(m => m.name === memberName);
-  if (member) {
-    member.leave = newLeave;
-    renderKpiTeams();
+function populateEmployeeSelect() {
+  const sel = document.getElementById('new-leave-name');
+  sel.innerHTML = KPI_TEAMS.map(t =>
+    `<optgroup label="${t.title}">` +
+    t.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('') +
+    `</optgroup>`
+  ).join('');
+}
+
+function toggleTypeFilter(btn) {
+  const type = btn.dataset.type;
+  btn.classList.toggle('active');
+  if (activeTypes.has(type)) activeTypes.delete(type);
+  else activeTypes.add(type);
+  renderCalendar();
+}
+
+function getFilteredEvents(dateStr) {
+  const teamVal = document.getElementById('team-filter')?.value || 'all';
+  return (leaveEvents[dateStr] || []).filter(ev =>
+    activeTypes.has(ev.type) && (teamVal === 'all' || ev.teamId === teamVal)
+  );
+}
+
+function updateCalendarSummaryCards() {
+  const todayStr = getBangkokDateStr();
+  const counts = { AL: 0, SL: 0, BL: 0, OL: 0 };
+  let totalAll = 0;
+  Object.values(leaveEvents).forEach(list => {
+    list.forEach(ev => {
+      totalAll++;
+      if (counts[ev.type] !== undefined) counts[ev.type]++;
+    });
+  });
+  const todayCount = (leaveEvents[todayStr] || []).length;
+  document.getElementById('cal-stat-total').innerHTML = `${totalAll}<small>รายการ</small>`;
+  document.getElementById('cal-stat-today').innerHTML = `${todayCount}<small>คน</small>`;
+  document.getElementById('cal-stat-today-date').textContent = formatThaiDate(todayStr);
+
+  const sum = totalAll || 1;
+  document.getElementById('cal-ratio-bar').innerHTML = `
+    <span style="width:${(counts.AL/sum)*100}%;background:#2563EB"></span>
+    <span style="width:${(counts.SL/sum)*100}%;background:#E11D48"></span>
+    <span style="width:${(counts.BL/sum)*100}%;background:#D97706"></span>
+    <span style="width:${(counts.OL/sum)*100}%;background:#059669"></span>
+  `;
+  document.getElementById('cal-ratio-legend').innerHTML = `
+    <span><strong style="color:#2563EB">AL</strong> ${counts.AL}</span>
+    <span><strong style="color:#E11D48">SL</strong> ${counts.SL}</span>
+    <span><strong style="color:#D97706">BL</strong> ${counts.BL}</span>
+    <span><strong style="color:#059669">OL</strong> ${counts.OL}</span>
+  `;
+}
+
+function shortName(fullName) {
+  const m = fullName.match(/\(([^)]+)\)/);
+  return m ? m[1] : fullName.split(' ')[0];
+}
+
+function renderCalendar() {
+  updateCalendarSummaryCards();
+  const todayStr = getBangkokDateStr();
+  const y = curDate.getFullYear();
+  const m = curDate.getMonth();
+  const d = curDate.getDate();
+  const pad = n => String(n).padStart(2, '0');
+
+  if (calMode === 'month') {
+    const grid = document.getElementById('cal-month-view');
+    const firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // Mon=0..Sun=6
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    let html = ['จ','อ','พ','พฤ','ศ','ส','อา'].map(w => `<div class="cal-dow">${w}</div>`).join('');
+    for (let i = 0; i < firstDow; i++) {
+      html += `<div class="cal-cell empty-mobile" style="background:var(--bg-subtle);cursor:default"></div>`;
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const evs = getFilteredEvents(dateStr);
+      const isToday = dateStr === todayStr;
+      const dow = (firstDow + day - 1) % 7;
+      const isWeekend = dow >= 5;
+      const heatCls = evs.length >= 4 ? 'heat-high' : evs.length >= 2 ? 'heat-mid' : '';
+      const cls = `cal-cell${isWeekend ? ' weekend' : ''}${isToday ? ' today' : ''}${heatCls ? ' ' + heatCls : ''}${evs.length === 0 && !isToday ? ' empty-mobile' : ''}`;
+      const itemsHtml = evs.map(ev =>
+        `<div class="leave-item leave-${ev.type.toLowerCase()}"><b style="background:${LEAVE_COLORS[ev.type]}">${ev.type}</b>${shortName(ev.name)}</div>`
+      ).join('');
+      html += `
+        <div class="${cls}" onclick="openDrawer('${dateStr}')">
+          <div class="cal-head">
+            ${isToday ? `<span class="cal-today-badge">${day} ${MONTHS_SHORT_TH[m]}</span>` : `<span>${day} ${MONTHS_SHORT_TH[m]}</span>`}
+            ${evs.length ? `<span class="cal-count">${evs.length} คน</span>` : ''}
+          </div>
+          <div class="cal-list">${itemsHtml}</div>
+        </div>`;
+    }
+    grid.innerHTML = html;
+  } else if (calMode === 'day') {
+    const dateStr = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const evs = getFilteredEvents(dateStr);
+    const dayView = document.getElementById('cal-day-view');
+    dayView.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:16px">วันที่ ${formatThaiDate(dateStr)}</strong>
+        <button class="btn btn-primary" onclick="openDrawer('${dateStr}')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>เพิ่ม/จัดการวันลาวันนี้</span>
+        </button>
+      </div>
+      <div class="day-detail-list">
+        ${evs.length
+          ? evs.map(ev => `<div class="leave-item leave-${ev.type.toLowerCase()}" style="padding:10px 12px"><b style="background:${LEAVE_COLORS[ev.type]}">${ev.type}</b>${ev.name}</div>`).join('')
+          : `<div style="color:var(--text-muted);font-size:13px;padding:8px 0">ยังไม่มีรายการลาในวันนี้</div>`
+        }
+      </div>`;
+  } else if (calMode === 'year') {
+    const grid = document.getElementById('cal-year-view');
+    grid.innerHTML = MONTHS_TH.map((name, i) => {
+      const prefix = `${y}-${pad(i + 1)}-`;
+      let cnt = 0;
+      Object.entries(leaveEvents).forEach(([k, v]) => { if (k.startsWith(prefix)) cnt += v.length; });
+      return `
+        <div class="year-month-card ${i === m ? 'active' : ''}" onclick="curDate.setMonth(${i});setCalMode('month', document.querySelector('[data-cal-mode=month]'))">
+          <div class="year-month-name">${name} ${y}</div>
+          <div class="year-month-stat">${cnt} รายการลา</div>
+        </div>`;
+    }).join('');
   }
+  updateCalLabel();
 }
 
 function renderKpiTeams() {
+  const todayStr = getBangkokDateStr();
   const filterVal = document.getElementById('kpi-team-filter')?.value || 'all';
   const teamsToShow = filterVal === 'all' ? KPI_TEAMS : KPI_TEAMS.filter(t => t.id === filterVal);
   const container = document.getElementById('kpi-teams-container');
@@ -904,14 +1030,17 @@ function renderKpiTeams() {
 
     const badgeCls = teamProd >= 100 ? 'badge-good' : teamProd >= 85 ? 'badge-warn' : 'badge-bad';
 
-    // Sort: active staff first, anyone on leave moved to the bottom of their team
-    const sortedMembers = [...team.members].sort((a, b) => {
-      const aLeave = a.leave && a.leave !== '-' ? 1 : 0;
-      const bLeave = b.leave && b.leave !== '-' ? 1 : 0;
+    // Sync leave status from calendar for TODAY and sort anyone on leave to the bottom of their team
+    const enriched = team.members.map(m => ({
+      ...m,
+      leave: getMemberLeaveForDate(todayStr, m.name)
+    })).sort((a, b) => {
+      const aLeave = a.leave !== '-' ? 1 : 0;
+      const bLeave = b.leave !== '-' ? 1 : 0;
       return aLeave - bLeave;
     });
 
-    const rows = sortedMembers.map(m => {
+    const rows = enriched.map(m => {
       const statusBadge = m.comp >= 2
         ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
         : m.comp === 1
@@ -919,8 +1048,8 @@ function renderKpiTeams() {
           : '<span class="badge badge-bad">ไม่มี Meeting</span>';
       const prodBadge = m.prod >= 100 ? 'badge-good' : m.prod >= 85 ? 'badge-warn' : 'badge-bad';
       const madeCls = m.made > 1 ? ' class="made-high"' : '';
-      const leaveCls = m.leave && m.leave !== '-' ? ` lv-${m.leave}` : '';
-      const rowCls = m.leave && m.leave !== '-' ? ' class="is-leave"' : '';
+      const leaveCls = m.leave !== '-' ? ` lv-${m.leave}` : '';
+      const rowCls = m.leave !== '-' ? ' class="is-leave"' : '';
       const safeName = m.name.replace(/'/g, "\\'");
       return `
         <tr${rowCls}>
@@ -931,7 +1060,7 @@ function renderKpiTeams() {
           <td${madeCls}>${m.made}</td>
           <td><span class="badge ${prodBadge}">${m.prod.toFixed(2)}%</span></td>
           <td>
-            <select class="leave-sel${leaveCls}" onchange="updateMemberLeave('${team.id}', '${safeName}', this.value)">
+            <select class="leave-sel${leaveCls}" onchange="setMemberLeaveForDate('${todayStr}', '${safeName}', this.value)">
               <option value="-"${m.leave==='-'?' selected':''}>-</option>
               <option value="AL"${m.leave==='AL'?' selected':''}>AL</option>
               <option value="SL"${m.leave==='SL'?' selected':''}>SL</option>
@@ -998,6 +1127,8 @@ function switchView(view, btn) {
   document.getElementById('view-kpi').classList.toggle('hidden', view !== 'kpi');
   document.querySelectorAll('.dock-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
   document.getElementById('theme-popover').classList.add('hidden');
+  if (view === 'kpi') renderKpiTeams();
+  else renderCalendar();
 }
 function setCalMode(mode, btn) {
   calMode = mode;
@@ -1005,71 +1136,72 @@ function setCalMode(mode, btn) {
   document.getElementById('cal-month-view').classList.toggle('hidden', mode !== 'month');
   document.getElementById('cal-day-view').classList.toggle('hidden', mode !== 'day');
   document.getElementById('cal-year-view').classList.toggle('hidden', mode !== 'year');
-  updateCalLabel();
+  renderCalendar();
 }
 function shiftCalendar(dir) {
   if (calMode === 'day') curDate.setDate(curDate.getDate() + dir);
   else if (calMode === 'month') curDate.setMonth(curDate.getMonth() + dir);
   else curDate.setFullYear(curDate.getFullYear() + dir);
-  updateCalLabel();
+  renderCalendar();
 }
 function goToday() {
-  curDate = new Date(2026, 11, 17);
-  updateCalLabel();
+  const [y, m, d] = getBangkokDateStr().split('-').map(Number);
+  curDate = new Date(y, m - 1, d);
+  renderCalendar();
 }
 function updateCalLabel() {
   const m = MONTHS_TH[curDate.getMonth()], y = curDate.getFullYear(), d = curDate.getDate();
   const sub = document.getElementById('cal-subtitle');
-  if (calMode === 'day') {
-    sub.textContent = `มุมมองรายวัน · ${d} ${m} ${y}`;
-    document.getElementById('day-view-title').textContent = `วันที่ ${d} ${m} ${y}`;
-  } else if (calMode === 'year') {
-    sub.textContent = `มุมมองรายปี · ปี ${y} · คลิกเลือกเดือนที่ต้องการ`;
-    renderYearGrid(y);
-  } else {
-    sub.textContent = `${m} ${y} · รวม 228 วัน (คน-วัน) · คลิกที่วันใดก็ได้เพื่อเปิดแถบจัดการด้านข้าง`;
-  }
+  if (calMode === 'day') sub.textContent = `มุมมองรายวัน · ${d} ${m} ${y}`;
+  else if (calMode === 'year') sub.textContent = `มุมมองรายปี · ปี ${y} · คลิกเลือกเดือนที่ต้องการ`;
+  else sub.textContent = `${m} ${y} · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกในเครื่อง`;
 }
-function renderYearGrid(y) {
-  const grid = document.getElementById('cal-year-view');
-  grid.innerHTML = MONTHS_TH.map((name, i) => `
-    <div class="year-month-card ${i === curDate.getMonth() ? 'active' : ''}" onclick="curDate.setMonth(${i});setCalMode('month', document.querySelector('[data-cal-mode=month]'))">
-      <div class="year-month-name">${name} ${y}</div>
-      <div class="year-month-stat">${i === 11 ? '228 คน-วัน · 46 คน' : `${(i * 17 % 45) + 12} คน-วัน`}</div>
-    </div>
-  `).join('');
-}
-function openDrawer(dateLabel) {
-  document.getElementById('drawer-title').textContent = `รายการลา · ${dateLabel}`;
+
+function openDrawer(dateStr) {
+  activeDrawerDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : getBangkokDateStr();
+  document.getElementById('drawer-title').textContent = `รายการลา · ${formatThaiDate(activeDrawerDate)}`;
+  renderDrawerItems();
   document.getElementById('drawer-backdrop').classList.remove('hidden');
   document.getElementById('drawer').classList.remove('hidden');
+}
+function renderDrawerItems() {
+  const container = document.getElementById('drawer-items');
+  const list = leaveEvents[activeDrawerDate] || [];
+  if (list.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:8px 0">ยังไม่มีรายการลาในวันนี้</div>`;
+    return;
+  }
+  container.innerHTML = list.map(ev => {
+    const safeName = ev.name.replace(/'/g, "\\'");
+    return `
+      <div class="drawer-item">
+        <span><strong style="color:${LEAVE_COLORS[ev.type]}">${ev.type}</strong> · ${ev.name}</span>
+        <button class="btn btn-icon" style="min-height:34px;width:34px" onclick="setMemberLeaveForDate('${activeDrawerDate}', '${safeName}', '-')" title="ลบ">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>`;
+  }).join('');
 }
 function closeDrawer() {
   document.getElementById('drawer-backdrop').classList.add('hidden');
   document.getElementById('drawer').classList.add('hidden');
 }
 function addLeaveItem() {
-  const name = document.getElementById('new-leave-name').value.trim();
+  const name = document.getElementById('new-leave-name').value;
   const type = document.getElementById('new-leave-type').value;
   if (!name) return;
-  const color = { AL:'#2563EB', SL:'#E11D48', BL:'#D97706', OL:'#059669' }[type];
-  const div = document.createElement('div');
-  div.className = 'drawer-item';
-  div.innerHTML = `<span><strong style="color:${color}">${type}</strong> · ${name}</span>
-    <button class="btn btn-icon" style="min-height:34px;width:34px" onclick="this.parentElement.remove()" title="ลบ">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-    </button>`;
-  document.getElementById('drawer-items').appendChild(div);
-  document.getElementById('new-leave-name').value = '';
+  setMemberLeaveForDate(activeDrawerDate, name, type);
 }
 function shareLink() {
   navigator.clipboard?.writeText(location.href).catch(()=>{});
   alert('คัดลอกลิงก์ Central Team Leave Calendar เรียบร้อย');
 }
+
 initTheme();
+populateEmployeeSelect();
 checkMidnightKpiReset(false);
+renderCalendar();
 renderKpiTeams();
-// Check every 60 seconds in case the page stays open past midnight (Asia/Bangkok)
 setInterval(() => checkMidnightKpiReset(true), 60000);
 </script>
 </body>
