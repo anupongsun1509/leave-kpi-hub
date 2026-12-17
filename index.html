@@ -809,6 +809,7 @@ const MONTHS_SHORT_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.
 const LEAVE_COLORS = { AL:'#2563EB', SL:'#E11D48', BL:'#D97706', OL:'#059669' };
 const LEAVE_STORAGE_KEY = 'lk_leave_events_v3';
 const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
+const KPI_STORAGE_KEY = 'lk_kpi_metrics_v1';
 
 /* Super Admin Emails (lowercase for case-insensitive matching) */
 const SUPER_ADMINS = [
@@ -1170,6 +1171,46 @@ function saveLeaveEventsLocal() {
   try { localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(leaveEvents)); } catch (e) {}
 }
 
+function saveKpiMetrics() {
+  const payload = {};
+  KPI_TEAMS.forEach(team => {
+    team.members.forEach(m => {
+      payload[m.name] = {
+        comp: m.comp || 0,
+        scheduled: m.scheduled || 0,
+        ans: m.ans || 0,
+        noAns: m.noAns || 0,
+        leads: m.leads || 0,
+        made: m.made || 0,
+        prod: m.prod || 0
+      };
+    });
+  });
+  try { localStorage.setItem(KPI_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+  if (db && currentUser && isAuthorizedEditor(currentUser.email)) {
+    db.collection('kpiDaily').doc(getBangkokDateStr()).set({
+      metrics: payload,
+      updatedBy: currentUser.email,
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).catch(err => console.warn('Firestore KPI save error:', err));
+  }
+}
+
+function loadKpiMetrics() {
+  try {
+    const raw = localStorage.getItem(KPI_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    KPI_TEAMS.forEach(team => {
+      team.members.forEach(m => {
+        if (saved[m.name]) {
+          Object.assign(m, saved[m.name]);
+        }
+      });
+    });
+  } catch (e) {}
+}
+
 function getMemberLeaveForDate(dateStr, memberName) {
   const list = leaveEvents[dateStr] || [];
   const found = list.find(ev => ev.name === memberName);
@@ -1203,6 +1244,7 @@ function resetKpiMetricsOnly() {
   KPI_TEAMS.forEach(team => {
     team.members.forEach(m => { m.comp = 0; m.scheduled = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0.0; });
   });
+  saveKpiMetrics();
 }
 
 async function manualResetKpi() {
@@ -1637,6 +1679,7 @@ function handleImportMeeting() {
       if (!Number.isNaN(sched)) found.member.scheduled = sched;
       count++;
     });
+    saveKpiMetrics();
     renderKpiTeams();
     st.textContent = `อัปเดต Meeting Status สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
@@ -1686,6 +1729,7 @@ function handleImportActuals() {
       found.member.prod = calcProductivity(found.member);
       count++;
     });
+    saveKpiMetrics();
     renderKpiTeams();
     st.textContent = `อัปเดต Agent Actuals & คำนวณ Productivity % สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
@@ -1737,6 +1781,7 @@ function closeImagePreview() {
 
 initTheme();
 populateEmployeeSelect();
+loadKpiMetrics();
 checkMidnightKpiReset(false);
 renderCalendar();
 renderKpiTeams();
