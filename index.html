@@ -594,8 +594,8 @@ tr.is-leave td.sticky-col { opacity: 0.92; }
     <div class="page-head">
       <div>
         <div class="eyebrow">DAILY SALES PERFORMANCE</div>
-        <h1 class="page-title">KPI Daily <span>17 Dec 2026</span></h1>
-        <p class="page-sub">ผู้ที่ลาในวันนั้นจะถูกจัดไว้ลำดับสุดท้ายของทีม พร้อมสีตัวอักษรการลาตรงกับหน้าปฏิทิน · Meetings Made &gt; 1 แสดงสีเขียว</p>
+        <h1 class="page-title">KPI Daily <span id="kpi-date-label">17 Dec 2026</span></h1>
+        <p class="page-sub">ตัวเลข KPI รีเซ็ตอัตโนมัติทุกเที่ยงคืน (00:00 น.) โดยไม่กระทบข้อมูลวันลา · Meetings Made &gt; 1 แสดงสีเขียว</p>
       </div>
       <div class="chip-row">
         <button class="btn" onclick="alert('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว')">
@@ -837,6 +837,48 @@ const KPI_TEAMS = [
   }
 ];
 
+/* Midnight KPI Auto-Reset (Bangkok Time UTC+7) — NEVER touches leave status */
+const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
+function getBangkokDateStr() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date()); // YYYY-MM-DD
+}
+function formatBangkokDisplayDate() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    day: 'numeric', month: 'short', year: 'numeric'
+  }).format(new Date());
+}
+function resetKpiMetricsOnly() {
+  KPI_TEAMS.forEach(team => {
+    team.members.forEach(m => {
+      m.comp = 0;
+      m.ans = 0;
+      m.noAns = 0;
+      m.leads = 0;
+      m.made = 0;
+      m.prod = 0.0;
+      // Leave status (m.leave) is explicitly preserved!
+    });
+  });
+}
+function checkMidnightKpiReset(forceRender = false) {
+  const todayStr = getBangkokDateStr();
+  const lastDate = localStorage.getItem(KPI_DATE_KEY);
+  const labelEl = document.getElementById('kpi-date-label');
+  if (labelEl) labelEl.textContent = formatBangkokDisplayDate();
+
+  if (lastDate && lastDate !== todayStr) {
+    resetKpiMetricsOnly();
+    localStorage.setItem(KPI_DATE_KEY, todayStr);
+    if (forceRender) renderKpiTeams();
+  } else if (!lastDate) {
+    localStorage.setItem(KPI_DATE_KEY, todayStr);
+  }
+}
+
 function updateMemberLeave(teamId, memberName, newLeave) {
   const team = KPI_TEAMS.find(t => t.id === teamId);
   if (!team) return;
@@ -1025,7 +1067,10 @@ function shareLink() {
   alert('คัดลอกลิงก์ Central Team Leave Calendar เรียบร้อย');
 }
 initTheme();
+checkMidnightKpiReset(false);
 renderKpiTeams();
+// Check every 60 seconds in case the page stays open past midnight (Asia/Bangkok)
+setInterval(() => checkMidnightKpiReset(true), 60000);
 </script>
 </body>
 </html>
