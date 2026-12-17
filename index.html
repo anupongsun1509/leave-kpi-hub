@@ -1633,7 +1633,7 @@ function handleImportMeeting() {
       const rawSched = getCol(r, ['Total meetings scheduled', 'Meetings scheduled', 'Scheduled']);
       const comp = rawComp === '' || rawComp === undefined ? NaN : Number(rawComp);
       const sched = rawSched === '' || rawSched === undefined ? NaN : Number(rawSched);
-      if (!Number.isNaN(comp)) found.member.comp = comp;
+      if (!Number.isNaN(comp)) { found.member.comp = comp; found.member.prod = calcProductivity(found.member); }
       if (!Number.isNaN(sched)) found.member.scheduled = sched;
       count++;
     });
@@ -1641,6 +1641,14 @@ function handleImportMeeting() {
     st.textContent = `อัปเดต Meeting Status สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
   });
+}
+
+function calcProductivity(m) {
+  const comp = Number(m.comp || 0);
+  const ans = Number(m.ans || 0);
+  const noAns = Number(m.noAns || 0);
+  const leads = Number(m.leads || 0);
+  return ((comp / 3) + (ans / 32) + (noAns / 96) + (leads / 240)) * 100;
 }
 
 function handleImportActuals() {
@@ -1656,28 +1664,30 @@ function handleImportActuals() {
       if (!found) return;
       const rawAns = getCol(r, ['Answered calls', 'Calls Answered', 'Answered']);
       const rawNoAns = getCol(r, ['Not answered calls', 'No Answer', 'NoAnswer']);
-      const rawLeads = getCol(r, ['Records dialed', 'Total Leads', 'Leads']);
+      const rawAssigned = getCol(r, ['Records assigned to this user', 'Assigned']);
+      const rawReassigned = getCol(r, ['Records reassigned to this user', 'Reassigned']);
       const rawMade = getCol(r, ['Meetings made', 'Meeting made', 'Made']);
       const rawComp = getCol(r, ['Meetings completed', 'Meeting completed', 'Completed']);
-      const rawProd = getCol(r, ['Productivity %', 'Productivity']);
 
       const ans = rawAns === '' || rawAns === undefined ? NaN : Number(rawAns);
       const noAns = rawNoAns === '' || rawNoAns === undefined ? NaN : Number(rawNoAns);
-      const leads = rawLeads === '' || rawLeads === undefined ? NaN : Number(rawLeads);
+      const assigned = rawAssigned === '' || rawAssigned === undefined ? NaN : Number(rawAssigned);
+      const reassigned = rawReassigned === '' || rawReassigned === undefined ? NaN : Number(rawReassigned);
       const made = rawMade === '' || rawMade === undefined ? NaN : Number(rawMade);
       const comp = rawComp === '' || rawComp === undefined ? NaN : Number(rawComp);
-      const prod = rawProd === '' || rawProd === undefined ? NaN : Number(rawProd);
 
       if (!Number.isNaN(ans)) found.member.ans = ans;
       if (!Number.isNaN(noAns)) found.member.noAns = noAns;
-      if (!Number.isNaN(leads)) found.member.leads = leads;
+      if (!Number.isNaN(assigned) || !Number.isNaN(reassigned)) {
+        found.member.leads = (Number.isNaN(assigned) ? 0 : assigned) + (Number.isNaN(reassigned) ? 0 : reassigned);
+      }
       if (!Number.isNaN(made)) found.member.made = made;
       if (!Number.isNaN(comp)) found.member.comp = comp;
-      if (!Number.isNaN(prod)) found.member.prod = prod;
+      found.member.prod = calcProductivity(found.member);
       count++;
     });
     renderKpiTeams();
-    st.textContent = `อัปเดต Agent Actuals สำเร็จ ${count} คน`;
+    st.textContent = `อัปเดต Agent Actuals & คำนวณ Productivity % สำเร็จ ${count} คน`;
     showToast(st.textContent, 'good');
   });
 }
