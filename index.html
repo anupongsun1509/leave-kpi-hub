@@ -169,6 +169,7 @@ body {
   font: inherit; font-size: 13px; font-weight: 500;
   min-height: 40px; padding: 6px 12px; border-radius: var(--r-md);
   border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
+  max-width: 100%;
 }
 
 /* Segmented Control (View Switcher & Nav) */
@@ -195,9 +196,27 @@ body {
 .kpi-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: var(--sp-2); }
 .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .kpi-val small { font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
-.kpi-meta { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+.kpi-meta {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
 .progress-bar { height: 7px; border-radius: var(--r-pill); background: var(--bg-subtle); overflow: hidden; display: flex; gap: 2px; margin-top: 10px; }
 .progress-bar span { height: 100%; }
+
+/* Ratio legend grid inside KPI card to prevent overflow on mobile */
+.ratio-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
 /* Filter Bar */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-3) var(--sp-4); }
@@ -211,7 +230,7 @@ body {
 .filter-pill.active { background: var(--bg-surface); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .tag-code { font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; color: #fff; }
 
-/* Calendar Toolbar (Inside Calendar Card) */
+/* Calendar Toolbar */
 .cal-toolbar {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--sp-3); flex-wrap: wrap;
@@ -220,7 +239,7 @@ body {
 }
 .cal-toolbar-left, .cal-toolbar-right { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 
-/* Calendar Grid (Month / Day / Year) */
+/* Calendar Grid */
 .calendar-wrap { padding: var(--sp-4); }
 .calendar-grid {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -361,6 +380,7 @@ td.sticky-col { font-weight: 600; }
 /* Responsive */
 @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) {
+  .card { padding: var(--sp-3) var(--sp-4); }
   .calendar-grid { display: flex; flex-direction: column; background: transparent; border: none; gap: var(--sp-2); }
   .cal-dow, .cal-cell.empty-mobile { display: none; }
   .cal-cell { min-height: 0; border: 1px solid var(--border-color); border-radius: var(--r-md); flex-direction: row; align-items: flex-start; gap: var(--sp-3); }
@@ -369,6 +389,7 @@ td.sticky-col { font-weight: 600; }
   .drawer { top: auto; left: 0; right: 0; width: 100%; max-height: 82vh; border-left: none; border-top: 1px solid var(--border-color); border-radius: var(--r-xl) var(--r-xl) 0 0; }
   .dock-label { display: none; }
   .dock-btn { padding: 8px 12px; }
+  .filter-bar .chip-row:last-child, .filter-bar select { width: 100%; }
 }
 </style>
 </head>
@@ -417,8 +438,8 @@ td.sticky-col { font-weight: 600; }
       </div>
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานที่ลา</div>
-        <div class="kpi-val">50<small>คน</small></div>
-        <div class="kpi-meta">ครอบคลุม 7 ทีมขาย</div>
+        <div class="kpi-val">46<small>คน</small></div>
+        <div class="kpi-meta">ครอบคลุม Central Team 1–6</div>
       </div>
       <div class="card">
         <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>ลาพร้อมกันสูงสุด</div>
@@ -433,11 +454,16 @@ td.sticky-col { font-weight: 600; }
           <span style="width:7%;background:#D97706"></span>
           <span style="width:7%;background:#059669"></span>
         </div>
-        <div class="kpi-meta">AL 182 · SL 15 · BL 15 · OL 15</div>
+        <div class="ratio-legend">
+          <span><strong style="color:#2563EB">AL</strong> 182</span>
+          <span><strong style="color:#E11D48">SL</strong> 15</span>
+          <span><strong style="color:#D97706">BL</strong> 15</span>
+          <span><strong style="color:#059669">OL</strong> 15</span>
+        </div>
       </div>
     </div>
 
-    <!-- Filter Strip -->
+    <!-- Filter Strip (All 6 Central Teams + STLs) -->
     <div class="card filter-bar">
       <div class="chip-row">
         <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
@@ -446,15 +472,25 @@ td.sticky-col { font-weight: 600; }
         <button class="filter-pill active" onclick="this.classList.toggle('active')"><span class="tag-code" style="background:#059669">OL</span>วันชดเชย</button>
       </div>
       <div class="chip-row">
-        <select class="select-ctrl" aria-label="กรองทีม">
-          <option>ทุกทีม (7 ทีม)</option>
-          <option>Team Leader - Janewit Wongson (Jane)</option>
-          <option>Team Leader - Kanisorn Yotthikai (King)</option>
+        <select id="team-filter" class="select-ctrl" aria-label="กรองทีม">
+          <option value="all">ทุกทีม (Central Team 1–6)</option>
+          <optgroup label="STL - Anupong Sunyalux (Sun)">
+            <option value="T1">Central Team 1 · Janewit Wongson (Jane)</option>
+            <option value="T2">Central Team 2 · Thanyakarn Athichotrungwit (Yim)</option>
+          </optgroup>
+          <optgroup label="STL - Phongchayut Apiwattanakul (O)">
+            <option value="T3">Central Team 3 · Veeraya Atthasetthakorn (Kaioou)</option>
+            <option value="T4">Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)</option>
+          </optgroup>
+          <optgroup label="STL - Rapeephong Khumdee (Toon)">
+            <option value="T5">Central Team 5 · Kanisorn Yotthikai (King)</option>
+            <option value="T6">Central Team 6 · Kannika Sa-Nguansai (Tip)</option>
+          </optgroup>
         </select>
       </div>
     </div>
 
-    <!-- Calendar Card with Requested Controls -->
+    <!-- Calendar Card -->
     <div class="card calendar-wrap">
       <div class="cal-toolbar">
         <div class="cal-toolbar-left">
@@ -593,7 +629,7 @@ td.sticky-col { font-weight: 600; }
       <div class="team-header" onclick="document.getElementById('team-1-body').classList.toggle('hidden')">
         <h3>
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          Team Leader - Janewit Wongson (Jane)
+          Central Team 1 · Janewit Wongson (Jane)
         </h3>
         <span class="badge badge-good">เฉลี่ยทีม 112.50% · 4 คน</span>
       </div>
@@ -791,7 +827,7 @@ function renderYearGrid(y) {
   grid.innerHTML = MONTHS_TH.map((name, i) => `
     <div class="year-month-card ${i === curDate.getMonth() ? 'active' : ''}" onclick="curDate.setMonth(${i});setCalMode('month', document.querySelector('[data-cal-mode=month]'))">
       <div class="year-month-name">${name} ${y}</div>
-      <div class="year-month-stat">${i === 11 ? '228 คน-วัน · 50 คน' : `${(i * 17 % 45) + 12} คน-วัน`}</div>
+      <div class="year-month-stat">${i === 11 ? '228 คน-วัน · 46 คน' : `${(i * 17 % 45) + 12} คน-วัน`}</div>
     </div>
   `).join('');
 }
