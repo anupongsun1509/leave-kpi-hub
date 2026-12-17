@@ -607,7 +607,7 @@ td.sticky-col { font-weight: 600; }
       <div class="card">
         <div class="kpi-label">พนักงานทั้งหมดในตาราง</div>
         <div class="kpi-val" id="kpi-total-head">46<small>คน</small></div>
-        <div class="kpi-meta">ครบ 6 ทีม + Central (ตัดลาออก 2 คน)</div>
+        <div class="kpi-meta" id="kpi-head-meta">ครบ 6 ทีม + Central (ตัดลาออก 2 คน)</div>
       </div>
       <div class="card">
         <div class="kpi-label">Productivity เฉลี่ยรวม</div>
@@ -623,6 +623,34 @@ td.sticky-col { font-weight: 600; }
         <div class="kpi-label">Meetings Completed รวม</div>
         <div class="kpi-val" id="kpi-total-comp">0<small>เคส</small></div>
         <div class="kpi-meta">ปิดเคสสำเร็จวันนี้</div>
+      </div>
+    </div>
+
+    <!-- KPI Team Filter Bar -->
+    <div class="card filter-bar">
+      <div class="chip-row">
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          กรองทีมในตาราง KPI
+        </span>
+      </div>
+      <div class="chip-row">
+        <select id="kpi-team-filter" class="select-ctrl" aria-label="กรองทีม KPI Daily" onchange="renderKpiTeams()">
+          <option value="all">ทุกทีม (Central Team 1–6)</option>
+          <optgroup label="STL - Anupong Sunyalux (Sun)">
+            <option value="C0">Central · Janejira Jehlee</option>
+            <option value="T1">Central Team 1 · Janewit Wongson (Jane)</option>
+            <option value="T2">Central Team 2 · Thanyakarn Athichotrungwit (Yim)</option>
+          </optgroup>
+          <optgroup label="STL - Phongchayut Apiwattanakul (O)">
+            <option value="T3">Central Team 3 · Veeraya Atthasetthakorn (Kaioou)</option>
+            <option value="T4">Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)</option>
+          </optgroup>
+          <optgroup label="STL - Rapeephong Khumdee (Toon)">
+            <option value="T5">Central Team 5 · Kanisorn Yotthikai (King)</option>
+            <option value="T6">Central Team 6 · Kannika Sa-Nguansai (Tip)</option>
+          </optgroup>
+        </select>
       </div>
     </div>
 
@@ -804,10 +832,12 @@ const KPI_TEAMS = [
 ];
 
 function renderKpiTeams() {
+  const filterVal = document.getElementById('kpi-team-filter')?.value || 'all';
+  const teamsToShow = filterVal === 'all' ? KPI_TEAMS : KPI_TEAMS.filter(t => t.id === filterVal);
   const container = document.getElementById('kpi-teams-container');
   let totalHead = 0, totalProd = 0, totalMade = 0, totalComp = 0;
 
-  container.innerHTML = KPI_TEAMS.map(team => {
+  container.innerHTML = teamsToShow.map(team => {
     const teamProd = team.members.reduce((s, m) => s + m.prod, 0) / (team.members.length || 1);
     totalHead += team.members.length;
     totalProd += team.members.reduce((s, m) => s + m.prod, 0);
@@ -875,6 +905,7 @@ function renderKpiTeams() {
   }).join('');
 
   document.getElementById('kpi-total-head').innerHTML = `${totalHead}<small>คน</small>`;
+  document.getElementById('kpi-head-meta').textContent = filterVal === 'all' ? 'ครบ 6 ทีม + Central (ตัดลาออก 2 คน)' : 'กำลังแสดงเฉพาะทีมที่เลือก';
   document.getElementById('kpi-avg-prod').innerHTML = `${(totalProd / (totalHead || 1)).toFixed(1)}<small>%</small>`;
   document.getElementById('kpi-total-made').innerHTML = `${totalMade}<small>นัด</small>`;
   document.getElementById('kpi-total-comp').innerHTML = `${totalComp}<small>เคส</small>`;
