@@ -1,1629 +1,1575 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leave &amp; KPI Hub · Central Team (v3.0)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter & Noto Sans Thai Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- SheetJS for Excel / CSV parsing directly in browser -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Firebase Compat SDKs (v10.14.1) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<meta charset="utf-8">
+<title>Leave & KPI Hub · Central Team</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-pill: 9999px;
+  --font-sans: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  <style>
-    /* =========================================
-       3 Themes: Crisp Light, Modern Dark, Soft Bento
-    ========================================= */
-    :root, html[data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-grad: radial-gradient(circle at top right, #fff7ed 0%, #f8fafc 45%, #f1f5f9 100%);
-      --bg-surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --accent: #ea580c;
-      --accent-hover: #c2410c;
-      --accent-soft: #fff7ed;
-      --glass-blur: 0px;
-      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
-      --shadow-dock: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
-      --r-md: 0.75rem;
-      --r-xl: 1.25rem;
-      /* Status / Toast Colors */
-      --st-good-fg: #059669;
-      --st-warn-fg: #d97706;
-      --st-bad-fg: #e11d48;
-      --st-info-fg: #2563eb;
-      /* Leave Badges */
-      --al-text: #2563eb; --al-bg: #eff6ff; --al-bd: #bfdbfe;
-      --sl-text: #e11d48; --sl-bg: #fff1f2; --sl-bd: #fecdd3;
-      --bl-text: #d97706; --bl-bg: #fffbeb; --bl-bd: #fde68a;
-      --ol-text: #059669; --ol-bg: #ecfdf5; --ol-bd: #a7f3d0;
-    }
+  /* Theme A: Crisp Enterprise Light */
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-hover: #F8FAFC;
+  --border-color: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: #FFF7ED;
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-dock: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-drawer: -12px 0 36px rgba(15, 23, 42, 0.12);
 
-    html[data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-grad: radial-gradient(circle at top right, #1e1b4b 0%, #0b1120 45%, #020617 100%);
-      --bg-surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --border-strong: #475569;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --accent-soft: rgba(249, 115, 22, 0.14);
-      --glass-blur: 0px;
-      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
-      --shadow-dock: 0 20px 40px -12px rgba(0, 0, 0, 0.65);
-      --st-good-fg: #34d399;
-      --st-warn-fg: #fbbf24;
-      --st-bad-fg: #fb7185;
-      --st-info-fg: #60a5fa;
-      --al-text: #60a5fa; --al-bg: rgba(37, 99, 235, 0.18); --al-bd: rgba(96, 165, 250, 0.4);
-      --sl-text: #fb7185; --sl-bg: rgba(225, 29, 72, 0.18); --sl-bd: rgba(251, 113, 133, 0.4);
-      --bl-text: #fbbf24; --bl-bg: rgba(217, 119, 6, 0.18); --bl-bd: rgba(251, 191, 36, 0.4);
-      --ol-text: #34d399; --ol-bg: rgba(5, 150, 105, 0.18); --ol-bd: rgba(52, 211, 153, 0.4);
-    }
+  /* Semantic Status Tokens */
+  --st-good-bg: #ECFDF5; --st-good-fg: #047857; --st-good-bd: #A7F3D0;
+  --st-warn-bg: #FFFBEB; --st-warn-fg: #B45309; --st-warn-bd: #FDE68A;
+  --st-bad-bg: #FEF2F2;  --st-bad-fg: #B91C1C;  --st-bad-bd: #FECACA;
+  --st-info-bg: #EFF6FF; --st-info-fg: #1D4ED8; --st-info-bd: #BFDBFE;
+  --st-ph-bg: #F1F5F9;   --st-ph-fg: #475569;   --st-ph-bd: #CBD5E1;
+}
 
-    html[data-theme="glass"] {
-      --bg: #eef2ff;
-      --bg-grad: linear-gradient(135deg, #e0e7ff 0%, #fef3c7 50%, #dcfce7 100%);
-      --bg-surface: rgba(255, 255, 255, 0.74);
-      --surface-2: rgba(255, 255, 255, 0.52);
-      --border: rgba(255, 255, 255, 0.85);
-      --border-strong: rgba(148, 163, 184, 0.45);
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #475569;
-      --accent: #ea580c;
-      --accent-hover: #c2410c;
-      --accent-soft: rgba(234, 88, 12, 0.12);
-      --glass-blur: 14px;
-      --shadow: 0 12px 32px -8px rgba(30, 41, 59, 0.12);
-      --shadow-dock: 0 20px 40px -12px rgba(30, 41, 59, 0.25);
-      --st-good-fg: #059669;
-      --st-warn-fg: #d97706;
-      --st-bad-fg: #e11d48;
-      --st-info-fg: #2563eb;
-      --al-text: #2563eb; --al-bg: rgba(239, 246, 255, 0.85); --al-bd: #bfdbfe;
-      --sl-text: #e11d48; --sl-bg: rgba(255, 241, 242, 0.85); --sl-bd: #fecdd3;
-      --bl-text: #d97706; --bl-bg: rgba(255, 251, 235, 0.85); --bl-bd: #fde68a;
-      --ol-text: #059669; --ol-bg: rgba(236, 253, 245, 0.85); --ol-bd: #a7f3d0;
-    }
+/* Theme B: Modern Dark Executive */
+html[data-theme="dark"] {
+  --bg-page: #09090B;
+  --bg-surface: #121215;
+  --bg-subtle: #18181B;
+  --bg-hover: #1E1E22;
+  --border-color: #27272A;
+  --border-strong: #3F3F46;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent: #F97316;
+  --accent-hover: #FB923C;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-dock: 0 18px 40px -6px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.65);
 
-    body {
-      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-      background: var(--bg-grad);
-      background-attachment: fixed;
-      color: var(--text-primary);
-      min-height: 100vh;
-      padding-bottom: 112px;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
+  --st-good-bg: rgba(16, 185, 129, 0.14); --st-good-fg: #34D399; --st-good-bd: rgba(16, 185, 129, 0.3);
+  --st-warn-bg: rgba(245, 158, 11, 0.14); --st-warn-fg: #FBBF24; --st-warn-bd: rgba(245, 158, 11, 0.3);
+  --st-bad-bg: rgba(239, 68, 68, 0.14);   --st-bad-fg: #F87171; --st-bad-bd: rgba(239, 68, 68, 0.3);
+  --st-info-bg: rgba(59, 130, 246, 0.14); --st-info-fg: #60A5FA; --st-info-bd: rgba(59, 130, 246, 0.3);
+  --st-ph-bg: rgba(148, 163, 184, 0.12);  --st-ph-fg: #94A3B8; --st-ph-bd: rgba(148, 163, 184, 0.25);
+}
 
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      box-shadow: var(--shadow);
-      border-radius: var(--r-xl);
-    }
+/* Theme C: Soft Bento Glass */
+html[data-theme="bento"] {
+  --bg-page: #F3EFEA;
+  --bg-surface: rgba(255, 255, 255, 0.8);
+  --bg-subtle: rgba(255, 255, 255, 0.56);
+  --bg-hover: rgba(255, 255, 255, 0.94);
+  --border-color: rgba(255, 255, 255, 0.88);
+  --border-strong: rgba(15, 23, 42, 0.12);
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: rgba(234, 88, 12, 0.12);
+  --accent-text: #FFFFFF;
+  --shadow-card: 0 8px 24px -4px rgba(120, 90, 60, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-dock: 0 16px 36px -6px rgba(120, 90, 60, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.9);
+  --shadow-drawer: -12px 0 36px rgba(120, 90, 60, 0.14);
+}
+html[data-theme="bento"] body {
+  background-image:
+    radial-gradient(at 8% 8%, rgba(253, 186, 116, 0.38) 0px, transparent 50%),
+    radial-gradient(at 92% 18%, rgba(254, 215, 170, 0.44) 0px, transparent 55%),
+    radial-gradient(at 50% 92%, rgba(226, 232, 240, 0.58) 0px, transparent 55%);
+  background-attachment: fixed;
+}
+html[data-theme="bento"] .card,
+html[data-theme="bento"] .topbar,
+html[data-theme="bento"] .bottom-dock,
+html[data-theme="bento"] .drawer,
+html[data-theme="bento"] .theme-popover {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
 
-    .surface-2 {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.ico { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 19px; height: 19px; }
 
-    /* Leave Pill Badges */
-    .leave-AL { color: var(--al-text); background: var(--al-bg); border: 1px solid var(--al-bd); }
-    .leave-SL { color: var(--sl-text); background: var(--sl-bg); border: 1px solid var(--sl-bd); }
-    .leave-BL { color: var(--bl-text); background: var(--bl-bg); border: 1px solid var(--bl-bd); }
-    .leave-OL { color: var(--ol-text); background: var(--ol-bg); border: 1px solid var(--ol-bd); }
-    .leave-NONE { color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border); }
+/* Slim Top Header */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--sp-3) var(--sp-4);
+}
+.topbar-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; }
+.brand-logo {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  background: var(--accent); color: var(--accent-text);
+  display: grid; place-items: center;
+}
+.top-right { display: flex; align-items: center; gap: var(--sp-2); }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 600;
+  background: var(--st-good-bg); color: var(--st-good-fg); border: 1px solid var(--st-good-bd);
+}
+.status-pill.offline {
+  background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd);
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-    /* Bottom Floating Dock */
-    .floating-dock {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 10px;
-      border-radius: 9999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: var(--shadow-dock);
-      max-width: calc(100vw - 20px);
-    }
+/* Container & Page Header */
+.container { max-width: 1280px; margin: 0 auto; padding: var(--sp-5) var(--sp-4); }
+.page-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--sp-4); flex-wrap: wrap; margin-bottom: var(--sp-4);
+}
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.page-title { margin: 0; font-size: clamp(22px, 3.8vw, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.page-title span { font-weight: 400; color: var(--text-muted); }
+.page-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
 
-    .dock-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      min-width: 50px;
-      height: 46px;
-      padding: 0 9px;
-      border-radius: 9999px;
-      color: var(--text-secondary);
-      font-size: 10px;
-      font-weight: 600;
-      transition: all 0.18s ease;
-      cursor: pointer;
-    }
+/* Buttons & Controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 600;
+  min-height: 40px; padding: 6px 14px; border-radius: var(--r-md);
+  border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { background: var(--st-bad-bg); border-color: var(--st-bad-bd); color: var(--st-bad-fg); }
+.btn-danger:hover { filter: brightness(0.96); }
+.btn-icon { width: 40px; padding: 0; }
+.select-ctrl {
+  font: inherit; font-size: 13px; font-weight: 500;
+  min-height: 40px; padding: 6px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
+  max-width: 100%;
+}
 
-    .dock-btn:hover { background: var(--surface-2); color: var(--text-primary); }
-    .dock-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.55);
-    }
+/* Segmented Control */
+.seg-ctrl {
+  display: inline-flex; background: var(--bg-subtle); padding: 3px;
+  border-radius: var(--r-md); border: 1px solid var(--border-color); gap: 2px;
+}
+.seg-ctrl button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: none; background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: 12.5px; font-weight: 600;
+  min-height: 34px; padding: 5px 12px; border-radius: var(--r-sm); cursor: pointer;
+  transition: all 0.15s ease; white-space: nowrap;
+}
+.seg-ctrl button.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card); }
+.seg-ctrl button:hover:not(.active) { color: var(--text-primary); }
 
-    /* Slide-over Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-      z-index: 50;
-    }
+/* Bento KPI Row */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.card {
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); box-shadow: var(--shadow-card);
+}
+.kpi-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: var(--sp-2); }
+.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi-val small { font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+.kpi-meta { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--text-muted); word-break: keep-all; }
+.progress-bar { height: 7px; border-radius: var(--r-pill); background: var(--bg-subtle); overflow: hidden; display: flex; gap: 2px; margin-top: 10px; }
+.progress-bar span { height: 100%; }
+.ratio-legend {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px; margin-top: 8px; font-size: 11px; line-height: 1.4;
+  color: var(--text-muted); font-variant-numeric: tabular-nums;
+}
 
-    .drawer-panel {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 440px;
-      z-index: 60;
-      background: var(--bg-surface);
-      border-left: 1px solid var(--border-strong);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      box-shadow: -20px 0 50px -12px rgba(15, 23, 42, 0.25);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .drawer-panel.hidden-drawer { transform: translateX(100%); pointer-events: none; }
+/* Filter Bar */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-3) var(--sp-4); }
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.filter-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 5px 11px; border-radius: var(--r-pill);
+  border: 1px solid var(--border-color); background: var(--bg-subtle);
+  color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-pill.active { background: var(--bg-surface); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tag-code { font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; color: #fff; }
 
-    /* Custom Toast Notification */
-    .toast-container {
-      position: fixed;
-      top: 72px;
-      right: 16px;
-      z-index: 120;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: min(360px, calc(100vw - 32px));
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-dock);
-      border-radius: var(--r-md);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-primary);
-      animation: toastIn 0.2s ease;
-    }
-    .toast.good { border-left: 4px solid var(--st-good-fg); }
-    .toast.warn { border-left: 4px solid var(--st-warn-fg); }
-    .toast.bad  { border-left: 4px solid var(--st-bad-fg); }
-    .toast.info { border-left: 4px solid var(--st-info-fg); }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
+/* Calendar */
+.cal-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); flex-wrap: wrap; padding-bottom: var(--sp-3); margin-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border-color);
+}
+.cal-toolbar-left, .cal-toolbar-right { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.calendar-wrap { padding: var(--sp-4); }
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-color); border-radius: var(--r-sm);
+  overflow: hidden; background: var(--border-color); gap: 1px;
+}
+.cal-dow { background: var(--bg-subtle); padding: 9px 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.cal-cell {
+  background: var(--bg-surface); min-height: 112px; padding: 8px;
+  display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: background 0.12s ease;
+}
+.cal-cell:hover { background: var(--bg-hover); }
+.cal-cell.weekend { background: var(--bg-subtle); }
+.cal-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-cell.heat-mid { background: color-mix(in srgb, var(--accent) 5%, var(--bg-surface)); }
+.cal-cell.heat-high { background: color-mix(in srgb, var(--accent) 11%, var(--bg-surface)); }
+.cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.cal-today-badge { background: var(--accent); color: #fff; padding: 1px 7px; border-radius: var(--r-pill); font-size: 10.5px; }
+.cal-count { font-size: 10.5px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); padding: 1px 6px; border-radius: var(--r-pill); }
+.leave-item { display: flex; align-items: center; gap: 6px; padding: 4px 7px 4px 4px; border-radius: 6px; font-size: 11.5px; font-weight: 500; border: 1px solid transparent; }
+.leave-al { background: var(--st-info-bg); color: var(--st-info-fg); border-color: var(--st-info-bd); }
+.leave-sl { background: var(--st-bad-bg); color: var(--st-bad-fg); border-color: var(--st-bad-bd); }
+.leave-bl { background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd); }
+.leave-ol { background: var(--st-good-bg); color: var(--st-good-fg); border-color: var(--st-good-bd); }
+.leave-item b { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; color: #fff; }
+.day-detail-card { border: 1px solid var(--border-color); border-radius: var(--r-md); padding: var(--sp-4); background: var(--bg-subtle); }
+.day-detail-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
+.year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp-3); }
+.year-month-card { border: 1px solid var(--border-color); border-radius: var(--r-md); padding: var(--sp-3); background: var(--bg-surface); cursor: pointer; transition: all 0.15s ease; }
+.year-month-card:hover { border-color: var(--accent); }
+.year-month-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.year-month-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.year-month-stat { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
-    /* Custom Confirm Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-      z-index: 110;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--r-xl);
-      box-shadow: var(--shadow-dock);
-      width: min(400px, 100%);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      animation: toastIn 0.18s ease;
-    }
-    .modal-card h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text-primary); }
-    .modal-card p { margin: 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+/* KPI Table — Fixed 9-column alignment across all 7 team cards */
+.team-card { margin-bottom: var(--sp-3); padding: 0; overflow: hidden; }
+.team-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--sp-3) var(--sp-4); background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color); cursor: pointer; gap: var(--sp-2); flex-wrap: wrap;
+}
+.team-header h3 { margin: 0; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.table-scroll { overflow-x: auto; }
+.team-card table {
+  width: 100%; min-width: 980px; table-layout: fixed;
+  border-collapse: separate; border-spacing: 0; font-size: 13px;
+}
+.team-card table th:nth-child(1), .team-card table td:nth-child(1) { width: 24%; }
+.team-card table th:nth-child(2), .team-card table td:nth-child(2) { width: 15%; }
+.team-card table th:nth-child(3), .team-card table td:nth-child(3) { width: 9%; }
+.team-card table th:nth-child(4), .team-card table td:nth-child(4) { width: 8%; }
+.team-card table th:nth-child(5), .team-card table td:nth-child(5) { width: 9%; }
+.team-card table th:nth-child(6), .team-card table td:nth-child(6) { width: 7%; }
+.team-card table th:nth-child(7), .team-card table td:nth-child(7) { width: 10%; }
+.team-card table th:nth-child(8), .team-card table td:nth-child(8) { width: 10%; }
+.team-card table th:nth-child(9), .team-card table td:nth-child(9) { width: 8%; }
+th {
+  background: var(--bg-surface); color: var(--text-secondary); font-weight: 600; font-size: 11.5px;
+  padding: 10px; text-align: center; border-bottom: 1px solid var(--border-color); white-space: nowrap;
+}
+td { padding: 10px; text-align: center; border-bottom: 1px solid var(--border-color); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: none; }
+th.sticky-col, td.sticky-col {
+  position: sticky; left: 0; z-index: 2; text-align: left;
+  padding-left: 14px; background: var(--bg-surface); border-right: 1px solid var(--border-color);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+td.sticky-col { font-weight: 600; }
+.made-high { color: var(--st-good-fg); font-weight: 800; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 600; }
+.badge-good { background: var(--st-good-bg); color: var(--st-good-fg); }
+.badge-warn { background: var(--st-warn-bg); color: var(--st-warn-fg); }
+.badge-bad  { background: var(--st-bad-bg); color: var(--st-bad-fg); }
+.badge-info { background: var(--st-info-bg); color: var(--st-info-fg); }
+.leave-sel {
+  font: inherit; font-size: 12px; font-weight: 700; padding: 4px 8px;
+  border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary);
+  cursor: pointer;
+}
+.leave-sel.lv-AL { background: var(--st-info-bg); color: var(--st-info-fg); border-color: var(--st-info-bd); }
+.leave-sel.lv-SL { background: var(--st-bad-bg); color: var(--st-bad-fg); border-color: var(--st-bad-bd); }
+.leave-sel.lv-BL { background: var(--st-warn-bg); color: var(--st-warn-fg); border-color: var(--st-warn-bd); }
+.leave-sel.lv-OL { background: var(--st-good-bg); color: var(--st-good-fg); border-color: var(--st-good-bd); }
+tr.is-leave td.sticky-col { opacity: 0.92; }
 
-    /* Sticky first column in KPI tables on mobile */
-    .sticky-col { position: sticky; left: 0; z-index: 5; background: var(--bg-surface); }
-    tr:hover .sticky-col { background: var(--surface-2); }
+/* Bottom Floating Dock */
+.bottom-dock {
+  position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg-surface); box-shadow: var(--shadow-dock);
+  border-radius: var(--r-pill); padding: 6px;
+  display: flex; align-items: center; gap: 4px; z-index: 50;
+  max-width: calc(100vw - 20px); overflow-x: auto;
+}
+.dock-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 42px; padding: 8px 14px; border-radius: var(--r-pill);
+  border: none; background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.dock-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.dock-btn.active { background: var(--accent); color: var(--accent-text); }
+.dock-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 3px; flex: none; }
 
-    /* Strict fixed column alignment across ALL 7 KPI team cards */
-    table.kpi-table {
-      width: 100%;
-      min-width: 980px;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0;
-    }
-    table.kpi-table th:nth-child(1), table.kpi-table td:nth-child(1) { width: 24%; } /* Name */
-    table.kpi-table th:nth-child(2), table.kpi-table td:nth-child(2) { width: 15%; } /* Meeting Status */
-    table.kpi-table th:nth-child(3), table.kpi-table td:nth-child(3) { width: 9%; }  /* Completed */
-    table.kpi-table th:nth-child(4), table.kpi-table td:nth-child(4) { width: 8%; }  /* Answered */
-    table.kpi-table th:nth-child(5), table.kpi-table td:nth-child(5) { width: 9%; }  /* No Answer */
-    table.kpi-table th:nth-child(6), table.kpi-table td:nth-child(6) { width: 7%; }  /* Leads */
-    table.kpi-table th:nth-child(7), table.kpi-table td:nth-child(7) { width: 10%; } /* Meetings Made */
-    table.kpi-table th:nth-child(8), table.kpi-table td:nth-child(8) { width: 10%; } /* Productivity % */
-    table.kpi-table th:nth-child(9), table.kpi-table td:nth-child(9) { width: 8%; }  /* Leave */
-    table.kpi-table td.sticky-col {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+/* Theme Popover */
+.theme-popover {
+  position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg-surface); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dock); border-radius: var(--r-lg);
+  padding: 6px; display: flex; gap: 4px; z-index: 55;
+}
+.theme-opt {
+  border: 1px solid transparent; background: transparent; color: var(--text-primary);
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 13px;
+  border-radius: var(--r-md); cursor: pointer; white-space: nowrap;
+}
+.theme-opt.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Theme Popover */
-    .theme-popover {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      min-width: 200px;
-    }
-  </style>
+/* Drawers */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); z-index: 60; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
+  background: var(--bg-surface); border-left: 1px solid var(--border-color);
+  box-shadow: var(--shadow-drawer); z-index: 65; display: flex; flex-direction: column;
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border-color); }
+.drawer-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.drawer-body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
+.drawer-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--r-md); background: var(--bg-subtle); }
+.drawer-form { padding-top: var(--sp-3); border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* Custom Toast & Modal */
+.toast-container {
+  position: fixed; top: 72px; right: 16px; z-index: 120;
+  display: flex; flex-direction: column; gap: 8px;
+  max-width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toast {
+  pointer-events: auto; background: var(--bg-surface);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-dock);
+  border-radius: var(--r-md); padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; color: var(--text-primary);
+  animation: toastIn 0.2s ease;
+}
+.toast.good { border-left: 4px solid var(--st-good-fg); }
+.toast.warn { border-left: 4px solid var(--st-warn-fg); }
+.toast.bad  { border-left: 4px solid var(--st-bad-fg); }
+.toast.info { border-left: 4px solid var(--st-info-fg); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px); z-index: 110;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-card {
+  background: var(--bg-surface); border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-dock);
+  width: min(400px, 100%); padding: 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.modal-card h3 { margin: 0; font-size: 16.5px; font-weight: 700; }
+.modal-card p { margin: 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+.hidden { display: none !important; }
+
+@media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .card { padding: var(--sp-3) var(--sp-4); }
+  .calendar-grid { display: flex; flex-direction: column; background: transparent; border: none; gap: var(--sp-2); }
+  .cal-dow, .cal-cell.empty-mobile { display: none; }
+  .cal-cell { min-height: 0; border: 1px solid var(--border-color); border-radius: var(--r-md); flex-direction: row; align-items: flex-start; gap: var(--sp-3); }
+  .cal-head { width: 88px; flex: none; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cal-list { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .drawer { top: auto; left: 0; right: 0; width: 100%; max-height: 82vh; border-left: none; border-top: 1px solid var(--border-color); border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  .dock-label { display: none; }
+  .dock-btn { padding: 8px 12px; }
+  .filter-bar .chip-row:last-child, .filter-bar select { width: 100%; }
+}
+</style>
 </head>
-<body class="antialiased">
+<body>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="toast-container"></div>
-
-  <!-- Custom Confirm Modal -->
-  <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal(false)">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 id="confirm-title">ยืนยันการดำเนินการ</h3>
-      <p id="confirm-message">คุณแน่ใจหรือไม่?</p>
-      <div class="modal-actions">
-        <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl text-xs font-semibold surface-2 cursor-pointer hover:opacity-85">ยกเลิก</button>
-        <button id="confirm-ok-btn" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer hover:opacity-95 bg-rose-600">ยืนยัน</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
+      <span>Leave & KPI Hub</span>
+    </div>
+    <div class="top-right">
+      <span id="fb-status-pill" class="status-pill offline"><span class="status-dot"></span><span id="fb-status-text">Local Mode</span></span>
+      <button id="auth-btn" class="btn" onclick="openAccountDrawer()" title="เข้าสู่ระบบ / จัดการสิทธิ์">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="auth-btn-label">Sign In</span>
+      </button>
     </div>
   </div>
+</header>
 
-  <!-- Sticky Slim Topbar -->
-  <header class="sticky top-0 z-30 border-b" style="background: var(--bg-surface); border-color: var(--border); backdrop-filter: blur(12px);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white shadow-md" style="background: var(--accent);">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
+<main class="container">
+  <!-- VIEW 1: LEAVE CALENDAR -->
+  <section id="view-cal">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">TEAM LEAVE OVERVIEW</div>
+        <h1 class="page-title">Central Team Leave Calendar</h1>
+        <p class="page-sub" id="cal-subtitle">ธันวาคม 2026 · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกผ่าน Firebase</p>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('สร้างภาพ PNG สำหรับส่งเข้ากลุ่ม LINE เรียบร้อย', 'good')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>ส่งออก PNG</span>
+      </button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>คน-วัน ที่ลาในระบบ</div>
+        <div class="kpi-val" id="cal-stat-total">0<small>รายการ</small></div>
+        <div class="kpi-meta" id="cal-sync-meta">พร้อมซิงค์ข้ามเครื่อง (Firestore)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>พนักงานทั้งหมด</div>
+        <div class="kpi-val">46<small>คน</small></div>
+        <div class="kpi-meta">ครอบคลุม Central Team 1–6</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>ลาวันนี้ (ซิงค์เข้า KPI)</div>
+        <div class="kpi-val" id="cal-stat-today">0<small>คน</small></div>
+        <div class="kpi-meta" id="cal-stat-today-date">17 ธันวาคม 2026</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>สัดส่วนประเภทการลา</div>
+        <div class="progress-bar" id="cal-ratio-bar">
+          <span style="width:25%;background:#2563EB"></span>
+          <span style="width:25%;background:#E11D48"></span>
+          <span style="width:25%;background:#D97706"></span>
+          <span style="width:25%;background:#059669"></span>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Leave &amp; KPI Hub</h1>
-          <p class="text-[11px] truncate" style="color: var(--text-muted);">Central Team · 46 Active Staff · v3.0</p>
+        <div class="ratio-legend" id="cal-ratio-legend">
+          <span><strong style="color:#2563EB">AL</strong> 0</span>
+          <span><strong style="color:#E11D48">SL</strong> 0</span>
+          <span><strong style="color:#D97706">BL</strong> 0</span>
+          <span><strong style="color:#059669">OL</strong> 0</span>
         </div>
       </div>
+    </div>
 
-      <!-- Status & Auth Controls -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="fb-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold surface-2">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="sync-text" class="hidden sm:inline">Connecting...</span>
+    <div class="card filter-bar">
+      <div class="chip-row">
+        <button class="filter-pill active" data-type="AL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#2563EB">AL</span>ลาพักร้อน</button>
+        <button class="filter-pill active" data-type="SL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#E11D48">SL</span>ลาป่วย</button>
+        <button class="filter-pill active" data-type="BL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#D97706">BL</span>ลากิจ</button>
+        <button class="filter-pill active" data-type="OL" onclick="toggleTypeFilter(this)"><span class="tag-code" style="background:#059669">OL</span>วันชดเชย</button>
+      </div>
+      <div class="chip-row">
+        <select id="team-filter" class="select-ctrl" aria-label="กรองทีม" onchange="renderCalendar()">
+          <option value="all">ทุกทีม (Central Team 1–6)</option>
+          <optgroup label="STL - Anupong Sunyalux (Sun)">
+            <option value="C0">Central · Janejira Jehlee</option>
+            <option value="T1">Central Team 1 · Janewit Wongson (Jane)</option>
+            <option value="T2">Central Team 2 · Thanyakarn Athichotrungwit (Yim)</option>
+          </optgroup>
+          <optgroup label="STL - Phongchayut Apiwattanakul (O)">
+            <option value="T3">Central Team 3 · Veeraya Atthasetthakorn (Kaioou)</option>
+            <option value="T4">Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)</option>
+          </optgroup>
+          <optgroup label="STL - Rapeephong Khumdee (Toon)">
+            <option value="T5">Central Team 5 · Kanisorn Yotthikai (King)</option>
+            <option value="T6">Central Team 6 · Kannika Sa-Nguansai (Tip)</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="card calendar-wrap">
+      <div class="cal-toolbar">
+        <div class="cal-toolbar-left">
+          <div class="seg-ctrl" role="group" aria-label="มุมมองปฏิทิน">
+            <button data-cal-mode="day" onclick="setCalMode('day', this)">รายวัน</button>
+            <button class="active" data-cal-mode="month" onclick="setCalMode('month', this)">รายเดือน</button>
+            <button data-cal-mode="year" onclick="setCalMode('year', this)">รายปี</button>
+          </div>
+        </div>
+        <div class="cal-toolbar-right">
+          <div class="seg-ctrl" role="group" aria-label="เลื่อนปฏิทิน">
+            <button onclick="shiftCalendar(-1)" title="ย้อนกลับ"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button onclick="goToday()">วันนี้</button>
+            <button onclick="shiftCalendar(1)" title="ไปข้างหน้า"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="cal-month-view" class="calendar-grid"></div>
+      <div id="cal-day-view" class="day-detail-card hidden"></div>
+      <div id="cal-year-view" class="year-grid hidden"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: KPI DAILY -->
+  <section id="view-kpi" class="hidden">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">DAILY SALES PERFORMANCE</div>
+        <h1 class="page-title">KPI Daily <span id="kpi-date-label">17 Dec 2026</span></h1>
+        <p class="page-sub">ซิงค์วันลาจากปฏิทินอัตโนมัติ · ผู้ที่ลาจะไปอยู่ลำดับสุดท้ายของทีม · ตัวเลข KPI รีเซ็ตทุกเที่ยงคืน (00:00 น.)</p>
+      </div>
+      <div class="chip-row">
+        <button class="btn btn-danger" onclick="manualResetKpi()" title="ล้างเฉพาะตัวเลข KPI เป็น 0 (ไม่กระทบวันลา)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>Reset KPI</span>
+        </button>
+        <button class="btn" onclick="showToast('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว', 'good')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>คัดลอกส่ง LINE</span>
+        </button>
+        <button class="btn btn-primary" onclick="showToast('บันทึกรูปภาพตาราง KPI Daily เรียบร้อย', 'good')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>บันทึกรูปภาพ</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">พนักงานทั้งหมดในตาราง</div>
+        <div class="kpi-val" id="kpi-total-head">46<small>คน</small></div>
+        <div class="kpi-meta" id="kpi-head-meta">ครบ 6 ทีม + Central</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Productivity เฉลี่ยรวม</div>
+        <div class="kpi-val" id="kpi-avg-prod" style="color:var(--st-good-fg)">0.0<small>%</small></div>
+        <div class="kpi-meta">เป้าหมาย 100%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meetings Made รวม</div>
+        <div class="kpi-val" id="kpi-total-made" style="color:var(--st-good-fg)">0<small>นัด</small></div>
+        <div class="kpi-meta">นัดหมายใหม่วันนี้</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meetings Completed รวม</div>
+        <div class="kpi-val" id="kpi-total-comp">0<small>เคส</small></div>
+        <div class="kpi-meta">ปิดเคสสำเร็จวันนี้</div>
+      </div>
+    </div>
+
+    <div class="card filter-bar">
+      <div class="chip-row">
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          กรองทีมในตาราง KPI
         </span>
-        <button id="auth-btn" onclick="openAccountDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold surface-2 hover:opacity-90 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-          </svg>
-          <span id="auth-btn-label" class="max-w-[110px] truncate">Sign In</span>
-        </button>
+      </div>
+      <div class="chip-row">
+        <select id="kpi-team-filter" class="select-ctrl" aria-label="กรองทีม KPI Daily" onchange="renderKpiTeams()">
+          <option value="all">ทุกทีม (Central Team 1–6)</option>
+          <optgroup label="STL - Anupong Sunyalux (Sun)">
+            <option value="C0">Central · Janejira Jehlee</option>
+            <option value="T1">Central Team 1 · Janewit Wongson (Jane)</option>
+            <option value="T2">Central Team 2 · Thanyakarn Athichotrungwit (Yim)</option>
+          </optgroup>
+          <optgroup label="STL - Phongchayut Apiwattanakul (O)">
+            <option value="T3">Central Team 3 · Veeraya Atthasetthakorn (Kaioou)</option>
+            <option value="T4">Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)</option>
+          </optgroup>
+          <optgroup label="STL - Rapeephong Khumdee (Toon)">
+            <option value="T5">Central Team 5 · Kanisorn Yotthikai (King)</option>
+            <option value="T6">Central Team 6 · Kannika Sa-Nguansai (Tip)</option>
+          </optgroup>
+        </select>
       </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <div id="kpi-teams-container"></div>
+  </section>
+</main>
 
-    <!-- =========================================
-         PAGE 1: KPI DAILY
-    ========================================= -->
-    <section id="page-kpi" class="space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Daily Sales Performance</p>
-          <div class="flex flex-wrap items-baseline gap-2 mt-0.5">
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">KPI Daily</h2>
-            <span id="kpi-date-label" class="text-lg sm:text-xl font-semibold" style="color: var(--text-muted);">--</span>
-          </div>
-          <p class="text-xs mt-1" style="color: var(--text-secondary);">
-            แสดงรายชื่อครบทั้ง 6 ทีม + Central (รวม 46 คน ไม่รวมพนักงานที่ลาออก) · Meetings Made &gt; 1 แสดงสีเขียว · รีเซ็ตตัวเลข KPI อัตโนมัติ 00:00 น. (ไม่กระทบวันลา)
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="requestResetKpi()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:opacity-90 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
-            </svg>
-            Reset KPI
-          </button>
-          <button onclick="copyKpiForLine()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold surface-2 hover:opacity-90 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            คัดลอกส่ง LINE
-          </button>
-          <button onclick="openImportDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-95 transition cursor-pointer" style="background: var(--accent);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            นำเข้า 3 ไฟล์
-          </button>
-        </div>
-      </div>
+<!-- Bottom Floating Dock -->
+<nav class="bottom-dock" aria-label="เมนูหลัก">
+  <button class="dock-btn active" data-tab="cal" onclick="switchView('cal', this)">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span class="dock-label">ปฏิทินการลา</span>
+  </button>
+  <button class="dock-btn" data-tab="kpi" onclick="switchView('kpi', this)">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span class="dock-label">KPI Daily</span>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="openImportDrawer()" title="นำเข้าไฟล์">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span class="dock-label">นำเข้า</span>
+  </button>
+  <button class="dock-btn" onclick="openDrawer(getBangkokDateStr())" title="แก้ไขวันลา">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span class="dock-label">แก้ไข</span>
+  </button>
+  <button class="dock-btn" onclick="toggleThemePopover()" title="เปลี่ยนธีม">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+    <span class="dock-label">ธีม</span>
+  </button>
+  <button class="dock-btn" onclick="shareLink()" title="แชร์ลิงก์">
+    <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    <span class="dock-label">แชร์</span>
+  </button>
+</nav>
 
-      <!-- 4 Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="card p-4">
-          <p class="text-xs font-medium" style="color: var(--text-muted);">พนักงานทั้งหมดในมุมมอง</p>
-          <div class="flex items-baseline gap-1.5 mt-1.5">
-            <span id="kpi-sum-staff" class="text-2xl sm:text-3xl font-extrabold">46</span>
-            <span class="text-xs" style="color: var(--text-muted);">คน</span>
-          </div>
-          <p id="kpi-sum-leave-note" class="text-[11px] mt-1" style="color: var(--text-secondary);">ลาวันนี้ 0 คน</p>
-        </div>
-        <div class="card p-4">
-          <p class="text-xs font-medium" style="color: var(--text-muted);">Productivity เฉลี่ยรวม</p>
-          <div class="flex items-baseline gap-1 mt-1.5">
-            <span id="kpi-sum-prod" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0.0</span>
-            <span class="text-xs font-semibold" style="color: var(--text-muted);">%</span>
-          </div>
-          <p class="text-[11px] mt-1" style="color: var(--text-secondary);">เป้าหมาย 100%</p>
-        </div>
-        <div class="card p-4">
-          <p class="text-xs font-medium" style="color: var(--text-muted);">Meetings Made รวม</p>
-          <div class="flex items-baseline gap-1.5 mt-1.5">
-            <span id="kpi-sum-made" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
-            <span class="text-xs" style="color: var(--text-muted);">นัด</span>
-          </div>
-          <p class="text-[11px] mt-1" style="color: var(--text-secondary);">นัดหมายใหม่วันนี้</p>
-        </div>
-        <div class="card p-4">
-          <p class="text-xs font-medium" style="color: var(--text-muted);">Meetings Completed รวม</p>
-          <div class="flex items-baseline gap-1.5 mt-1.5">
-            <span id="kpi-sum-comp" class="text-2xl sm:text-3xl font-extrabold">0</span>
-            <span class="text-xs" style="color: var(--text-muted);">เคส</span>
-          </div>
-          <p class="text-[11px] mt-1" style="color: var(--text-secondary);">ปิดเคสสำเร็จวันนี้</p>
-        </div>
-      </div>
+<div id="theme-popover" class="theme-popover hidden">
+  <button class="theme-opt active" data-t="light" onclick="setTheme('light', this)">Crisp Light</button>
+  <button class="theme-opt" data-t="dark" onclick="setTheme('dark', this)">Modern Dark</button>
+  <button class="theme-opt" data-t="bento" onclick="setTheme('bento', this)">Soft Bento</button>
+</div>
 
-      <!-- KPI Team Filter Bar -->
-      <div class="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold mr-1" style="color: var(--text-secondary);">เลือกทีม:</span>
-          <select id="kpi-team-filter" onchange="renderKpiPage()" class="surface-2 rounded-xl px-3 py-2 text-xs font-semibold outline-none cursor-pointer">
-            <option value="ALL">ทุกทีม (Central + Team 1–6 · 46 คน)</option>
-            <optgroup label="STL Anupong Sunyalux (Sun)">
-              <option value="central">Central (1 คน)</option>
-              <option value="t1">Central Team 1 · Jane (10 คน)</option>
-              <option value="t2">Central Team 2 · Nung (9 คน)</option>
-            </optgroup>
-            <optgroup label="STL Phongchayut Apiwattanakul (O)">
-              <option value="t3">Central Team 3 · Ple (7 คน)</option>
-              <option value="t4">Central Team 4 · Aom (6 คน)</option>
-            </optgroup>
-            <optgroup label="STL Rapeephong Khumdee (Toon)">
-              <option value="t5">Central Team 5 · Pui (7 คน)</option>
-              <option value="t6">Central Team 6 · Nok (6 คน)</option>
-            </optgroup>
-          </select>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-[11px]">
-          <span class="px-2 py-0.5 rounded-full font-semibold leave-AL">AL ลาพักร้อน</span>
-          <span class="px-2 py-0.5 rounded-full font-semibold leave-SL">SL ลาป่วย</span>
-          <span class="px-2 py-0.5 rounded-full font-semibold leave-BL">BL ลากิจ</span>
-          <span class="px-2 py-0.5 rounded-full font-semibold leave-OL">OL ชดเชย</span>
-        </div>
-      </div>
+<div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeAllDrawers()"></div>
 
-      <!-- KPI Team Tables Container -->
-      <div id="kpi-teams-container" class="space-y-4"></div>
-    </section>
-
-    <!-- =========================================
-         PAGE 2: CENTRAL TEAM LEAVE CALENDAR
-    ========================================= -->
-    <section id="page-calendar" class="space-y-5 hidden">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Central Team Leave Calendar</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">ปฏิทินการลา</h2>
-          <p class="text-xs mt-1" style="color: var(--text-secondary);">ซิงค์วันลาเข้าหน้า KPI Daily อัตโนมัติตามวันที่ปัจจุบัน · ไม่ถูกล้างตอนเที่ยงคืน</p>
-        </div>
-        <button onclick="openLeaveDrawer()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-95 transition cursor-pointer" style="background: var(--accent);">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          เพิ่มรายการลา
-        </button>
-      </div>
-
-      <!-- Calendar Controls & Filters -->
-      <div class="card p-3 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button onclick="shiftCalendar(-1)" class="surface-2 px-2.5 py-1.5 rounded-lg text-xs font-bold hover:opacity-80 cursor-pointer">&lt;</button>
-            <button onclick="goTodayCalendar()" class="surface-2 px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-80 cursor-pointer">วันนี้</button>
-            <button onclick="shiftCalendar(1)" class="surface-2 px-2.5 py-1.5 rounded-lg text-xs font-bold hover:opacity-80 cursor-pointer">&gt;</button>
-            <span id="cal-period-label" class="ml-2 text-sm sm:text-base font-bold">--</span>
-          </div>
-          <div class="flex items-center surface-2 p-1 rounded-xl gap-1">
-            <button id="cal-view-day" onclick="setCalView('day')" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">รายวัน</button>
-            <button id="cal-view-month" onclick="setCalView('month')" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer text-white" style="background: var(--accent);">รายเดือน</button>
-            <button id="cal-view-year" onclick="setCalView('year')" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">รายปี</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--border);">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button data-lfilter="ALL" onclick="setLeaveTypeFilter('ALL')" class="lfilter-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer text-white" style="background: var(--accent);">ทั้งหมด</button>
-            <button data-lfilter="AL" onclick="setLeaveTypeFilter('AL')" class="lfilter-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer leave-AL opacity-70">AL พักร้อน</button>
-            <button data-lfilter="SL" onclick="setLeaveTypeFilter('SL')" class="lfilter-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer leave-SL opacity-70">SL ป่วย</button>
-            <button data-lfilter="BL" onclick="setLeaveTypeFilter('BL')" class="lfilter-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer leave-BL opacity-70">BL กิจ</button>
-            <button data-lfilter="OL" onclick="setLeaveTypeFilter('OL')" class="lfilter-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer leave-OL opacity-70">OL ชดเชย</button>
-          </div>
-          <select id="cal-team-filter" onchange="renderCalendarPage()" class="surface-2 rounded-xl px-3 py-1.5 text-xs font-semibold outline-none cursor-pointer">
-            <option value="ALL">ทุกทีม</option>
-            <optgroup label="STL Anupong Sunyalux (Sun)">
-              <option value="central">Central</option>
-              <option value="t1">Central Team 1 · Jane</option>
-              <option value="t2">Central Team 2 · Nung</option>
-            </optgroup>
-            <optgroup label="STL Phongchayut Apiwattanakul (O)">
-              <option value="t3">Central Team 3 · Ple</option>
-              <option value="t4">Central Team 4 · Aom</option>
-            </optgroup>
-            <optgroup label="STL Rapeephong Khumdee (Toon)">
-              <option value="t5">Central Team 5 · Pui</option>
-              <option value="t6">Central Team 6 · Nok</option>
-            </optgroup>
-          </select>
-        </div>
-      </div>
-
-      <!-- Calendar View Container -->
-      <div id="calendar-view-container" class="card p-3 sm:p-4 overflow-x-auto"></div>
-    </section>
-
-  </main>
-
-  <!-- Theme Switcher Popover -->
-  <div id="theme-popover" class="theme-popover card p-2 hidden space-y-1">
-    <button onclick="setTheme('light')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer flex items-center justify-between">
-      <span>Crisp Light</span><span>☀️</span>
-    </button>
-    <button onclick="setTheme('dark')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer flex items-center justify-between">
-      <span>Modern Dark</span><span>🌙</span>
-    </button>
-    <button onclick="setTheme('glass')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer flex items-center justify-between">
-      <span>Soft Bento Glass</span><span>✨</span>
+<!-- Leave Drawer -->
+<aside id="drawer" class="drawer hidden" aria-label="รายละเอียดวันลา">
+  <div class="drawer-head">
+    <h3 id="drawer-title">รายการลา</h3>
+    <button class="btn btn-icon" onclick="closeAllDrawers()" aria-label="ปิด">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
-
-  <!-- Unified Bottom Floating Dock -->
-  <nav class="floating-dock" aria-label="เมนูหลัก">
-    <button id="dock-cal" onclick="switchPage('calendar', this)" class="dock-btn" title="ปฏิทินการลา">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="18" rx="3" /><path d="M16 2v4M8 2v4M3 10h18" />
-      </svg>
-      <span>ปฏิทิน</span>
-    </button>
-    <button id="dock-kpi" onclick="switchPage('kpi', this)" class="dock-btn active" title="KPI Daily">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path d="M18 20V10M12 20V4M6 20v-6" />
-      </svg>
-      <span>KPI</span>
-    </button>
-    <div class="w-px h-7 mx-0.5" style="background: var(--border);"></div>
-    <button onclick="openImportDrawer()" class="dock-btn" title="นำเข้า 3 ไฟล์">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-      </svg>
-      <span>นำเข้า</span>
-    </button>
-    <button onclick="openLeaveDrawer()" class="dock-btn" title="แก้ไขวันลา">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-      </svg>
-      <span>วันลา</span>
-    </button>
-    <button onclick="toggleThemePopover()" class="dock-btn" title="เปลี่ยนธีม">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-      </svg>
-      <span id="dock-theme-label">Light</span>
-    </button>
-    <button onclick="shareAppLink()" class="dock-btn" title="แชร์ลิงก์">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
-      </svg>
-      <span>แชร์</span>
-    </button>
-  </nav>
-
-  <!-- Drawer Backdrop -->
-  <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeAllDrawers()"></div>
-
-  <!-- =========================================
-       DRAWER 1: IMPORT 3 FILES
-  ========================================= -->
-  <aside id="import-drawer" class="drawer-panel hidden-drawer" aria-label="นำเข้าข้อมูล 3 ไฟล์">
-    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border);">
-      <div>
-        <h3 class="text-base font-extrabold">นำเข้าข้อมูล (Import Files)</h3>
-        <p class="text-[11px]" style="color: var(--text-muted);">อัปโหลดแยก 3 ไฟล์ได้ทันที (.xlsx, .xls, .csv, .ics)</p>
-      </div>
-      <button onclick="closeAllDrawers()" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center cursor-pointer">✕</button>
+  <div class="drawer-body">
+    <div id="drawer-items" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="drawer-form">
+      <strong style="font-size:13px">เพิ่มรายการลาใหม่ (ซิงค์เข้าหน้า KPI & Firebase)</strong>
+      <select id="new-leave-name" class="select-ctrl" aria-label="เลือกพนักงาน"></select>
+      <select id="new-leave-type" class="select-ctrl" aria-label="ประเภทการลา">
+        <option value="AL">AL - ลาพักร้อน (สีน้ำเงิน)</option>
+        <option value="SL">SL - ลาป่วย (สีแดง)</option>
+        <option value="BL">BL - ลากิจ (สีส้มเหลือง)</option>
+        <option value="OL">OL - วันชดเชย (สีเขียว)</option>
+      </select>
+      <button class="btn btn-primary" onclick="addLeaveItem()">บันทึกวันลา</button>
     </div>
-    <div class="p-4 space-y-4 overflow-y-auto flex-1">
-      <!-- 1. Leaves -->
-      <div class="surface-2 p-3.5 rounded-2xl space-y-2.5">
-        <div class="flex items-center justify-between">
-          <strong class="text-sm">1. Leaves (วันลา)</strong>
-          <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold leave-AL">ไม่รีเซ็ตเที่ยงคืน</span>
-        </div>
-        <p class="text-[11px]" style="color: var(--text-muted);">รองรับ .xlsx, .xls, .csv, .ics · ซิงค์เข้าปฏิทินและคอลัมน์ Leave ในหน้า KPI Daily</p>
-        <input id="file-leaves" type="file" accept=".xlsx,.xls,.csv,.ics" class="w-full text-xs surface-2 rounded-xl p-2 cursor-pointer" />
-        <button onclick="handleImportLeaves()" class="w-full py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95" style="background: var(--al-text);">นำเข้า Leaves</button>
-        <div id="status-leaves" class="text-[11px] font-medium" style="color: var(--text-secondary);"></div>
-      </div>
+  </div>
+</aside>
 
-      <!-- 2. RM Meeting Activity (TH) -->
-      <div class="surface-2 p-3.5 rounded-2xl space-y-2.5">
-        <div class="flex items-center justify-between">
-          <strong class="text-sm">2. RM Meeting Activity (TH)</strong>
-          <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold leave-OL">KPI Daily</span>
-        </div>
-        <p class="text-[11px]" style="color: var(--text-muted);">รองรับ .xlsx, .xls, .csv · อัปเดต Completed และ Meetings Made ของวันนี้</p>
-        <input id="file-meeting" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs surface-2 rounded-xl p-2 cursor-pointer" />
-        <button onclick="handleImportMeeting()" class="w-full py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95" style="background: var(--ol-text);">นำเข้า RM Meeting Activity</button>
-        <div id="status-meeting" class="text-[11px] font-medium" style="color: var(--text-secondary);"></div>
-      </div>
-
-      <!-- 3. Agent Historical Actuals (TH) -->
-      <div class="surface-2 p-3.5 rounded-2xl space-y-2.5">
-        <div class="flex items-center justify-between">
-          <strong class="text-sm">3. Agent Historical Actuals (TH)</strong>
-          <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold leave-BL">KPI Daily</span>
-        </div>
-        <p class="text-[11px]" style="color: var(--text-muted);">รองรับ .xlsx, .xls, .csv · อัปเดต Answered, No Answer, Leads และ Productivity %</p>
-        <input id="file-actuals" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs surface-2 rounded-xl p-2 cursor-pointer" />
-        <button onclick="handleImportActuals()" class="w-full py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95" style="background: var(--bl-text);">นำเข้า Agent Historical Actuals</button>
-        <div id="status-actuals" class="text-[11px] font-medium" style="color: var(--text-secondary);"></div>
+<!-- Account & Super Admin Drawer -->
+<aside id="account-drawer" class="drawer hidden" aria-label="บัญชีผู้ใช้และสิทธิ์">
+  <div class="drawer-head">
+    <h3>บัญชีผู้ใช้ & สิทธิ์แอดมิน</h3>
+    <button class="btn btn-icon" onclick="closeAllDrawers()" aria-label="ปิด">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div id="account-status-card" class="drawer-item" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <strong id="account-name">ยังไม่ได้เข้าสู่ระบบ</strong>
+      <span id="account-email" style="font-size:12px;color:var(--text-secondary)">กรุณาเข้าสู่ระบบด้วย Google เพื่อแก้ไขและซิงค์ข้อมูล</span>
+      <span id="account-role-badge" class="badge badge-warn">Viewer / Read-Only</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button id="btn-google-signin" class="btn btn-primary" style="flex:1" onclick="signInWithGoogle()">เข้าสู่ระบบด้วย Google</button>
+      <button id="btn-google-signout" class="btn hidden" style="flex:1" onclick="signOutGoogle()">ออกจากระบบ</button>
+    </div>
+    <div id="admin-panel" class="drawer-form hidden">
+      <strong style="font-size:13px">จัดการรายชื่อ Admin (เฉพาะ Super Admin)</strong>
+      <div id="admin-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;gap:6px">
+        <input id="new-admin-email" class="select-ctrl" type="email" placeholder="example@gmail.com" style="flex:1">
+        <button class="btn btn-primary" onclick="addAdminEmail()">เพิ่ม</button>
       </div>
     </div>
-  </aside>
+  </div>
+</aside>
 
-  <!-- =========================================
-       DRAWER 2: ADD / REMOVE LEAVE
-  ========================================= -->
-  <aside id="leave-drawer" class="drawer-panel hidden-drawer" aria-label="จัดการวันลา">
-    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border);">
-      <div>
-        <h3 class="text-base font-extrabold">จัดการวันลา</h3>
-        <p class="text-[11px]" style="color: var(--text-muted);">อัปเดตทั้งปฏิทินและหน้า KPI Daily ทันที</p>
-      </div>
-      <button onclick="closeAllDrawers()" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center cursor-pointer">✕</button>
+<!-- Import 3 Files Drawer -->
+<aside id="import-drawer" class="drawer hidden" aria-label="นำเข้าข้อมูล 3 ไฟล์">
+  <div class="drawer-head">
+    <h3>นำเข้าข้อมูล (Import Files)</h3>
+    <button class="btn btn-icon" onclick="closeAllDrawers()" aria-label="ปิด">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div style="font-size:12.5px;color:var(--text-secondary)">
+      รองรับไฟล์ <strong>.xlsx, .xls, .csv, .ics</strong> สามารถเลือกอัปโหลดแยกทีละไฟล์ได้ทันที
     </div>
-    <div class="p-4 space-y-4 overflow-y-auto flex-1">
-      <div id="leave-readonly-banner" class="p-3 rounded-xl text-xs font-medium leave-BL hidden">
-        โหมดอ่านอย่างเดียว: กรุณาเข้าสู่ระบบด้วยบัญชี Admin เพื่อซิงค์การแก้ไขขึ้น Firebase ข้ามเครื่อง
+    <div class="drawer-item" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>1. Leaves (วันลา)</strong>
+        <span class="badge badge-info">ไม่รีเซ็ตเที่ยงคืน</span>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs font-semibold block mb-1">วันที่</label>
-          <input id="leave-date-input" type="date" class="w-full surface-2 rounded-xl px-3 py-2 text-sm outline-none" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold block mb-1">พนักงาน (46 คน)</label>
-          <select id="leave-member-input" class="w-full surface-2 rounded-xl px-3 py-2 text-sm outline-none"></select>
-        </div>
-        <div>
-          <label class="text-xs font-semibold block mb-1">ประเภทการลา</label>
-          <select id="leave-type-input" class="w-full surface-2 rounded-xl px-3 py-2 text-sm outline-none">
-            <option value="AL">AL - ลาพักร้อน (สีน้ำเงิน)</option>
-            <option value="SL">SL - ลาป่วย (สีแดง)</option>
-            <option value="BL">BL - ลากิจ (สีส้มเหลือง)</option>
-            <option value="OL">OL - วันชดเชย (สีเขียว)</option>
-          </select>
-        </div>
-        <button onclick="saveLeaveFromDrawer()" class="w-full py-2.5 rounded-xl text-sm font-bold text-white cursor-pointer hover:opacity-95" style="background: var(--accent);">บันทึกวันลา</button>
-      </div>
-
-      <div class="pt-3 border-t" style="border-color: var(--border);">
-        <h4 class="text-xs font-bold mb-2">รายการลาของวันที่เลือก</h4>
-        <div id="drawer-leave-list" class="space-y-2"></div>
-      </div>
+      <div style="font-size:11.5px;color:var(--text-muted)">ซิงค์เข้าปฏิทิน + คอลัมน์ Leave หน้า KPI Daily</div>
+      <input id="file-leaves" type="file" accept=".xlsx,.xls,.csv,.ics" class="select-ctrl" style="padding:6px">
+      <button class="btn btn-primary" onclick="handleImportLeaves()">นำเข้า Leaves</button>
+      <div id="status-leaves" style="font-size:11.5px;color:var(--text-secondary)"></div>
     </div>
-  </aside>
-
-  <!-- =========================================
-       DRAWER 3: ACCOUNT & ADMIN MANAGEMENT
-  ========================================= -->
-  <aside id="account-drawer" class="drawer-panel hidden-drawer" aria-label="บัญชีผู้ใช้และจัดการแอดมิน">
-    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border);">
-      <div>
-        <h3 class="text-base font-extrabold">บัญชีผู้ใช้ &amp; สิทธิ์แอดมิน</h3>
-        <p class="text-[11px]" style="color: var(--text-muted);">Firebase Authentication · leave-kpi-hub</p>
+    <div class="drawer-item" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>2. RM Meeting Activity (TH)</strong>
+        <span class="badge badge-good">KPI Daily</span>
       </div>
-      <button onclick="closeAllDrawers()" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center cursor-pointer">✕</button>
+      <div style="font-size:11.5px;color:var(--text-muted)">อัปเดต Completed &amp; Meetings Made (รีเซ็ต 00:00 น.)</div>
+      <input id="file-meeting" type="file" accept=".xlsx,.xls,.csv" class="select-ctrl" style="padding:6px">
+      <button class="btn btn-primary" onclick="handleImportMeeting()">นำเข้า RM Meeting Activity</button>
+      <div id="status-meeting" style="font-size:11.5px;color:var(--text-secondary)"></div>
     </div>
-    <div class="p-4 space-y-4 overflow-y-auto flex-1">
-      <div id="auth-box" class="surface-2 p-4 rounded-2xl text-center space-y-3">
-        <p class="text-xs" style="color: var(--text-secondary);">ทุกคนสามารถดูข้อมูลแบบ Real-time ได้ทันที · เข้าสู่ระบบด้วย Google เพื่อแก้ไขข้อมูลและจัดการสิทธิ์</p>
-        <button onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 border border-slate-200 shadow-sm hover:bg-slate-50 cursor-pointer flex items-center justify-center gap-2">
-          <span>Sign in with Google</span>
-        </button>
+    <div class="drawer-item" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>3. Agent Historical Actuals (TH)</strong>
+        <span class="badge badge-warn">KPI Daily</span>
       </div>
-
-      <div class="space-y-2">
-        <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Super Admins (4)</h4>
-        <div id="super-admin-list" class="space-y-1.5 text-xs"></div>
-      </div>
-
-      <div id="admin-mgmt-section" class="space-y-2 pt-3 border-t hidden" style="border-color: var(--border);">
-        <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Additional Admins (Firestore config/admins)</h4>
-        <div class="flex gap-2">
-          <input id="new-admin-email" type="email" placeholder="example@gmail.com" class="flex-1 surface-2 rounded-xl px-3 py-2 text-xs outline-none" />
-          <button onclick="addAdminEmail()" class="px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">เพิ่ม</button>
-        </div>
-        <div id="extra-admin-list" class="space-y-1.5 text-xs pt-1"></div>
-      </div>
+      <div style="font-size:11.5px;color:var(--text-muted)">อัปเดต Answered, No Answer, Leads &amp; Productivity %</div>
+      <input id="file-actuals" type="file" accept=".xlsx,.xls,.csv" class="select-ctrl" style="padding:6px">
+      <button class="btn btn-primary" onclick="handleImportActuals()">นำเข้า Agent Historical Actuals</button>
+      <div id="status-actuals" style="font-size:11.5px;color:var(--text-secondary)"></div>
     </div>
-  </aside>
+  </div>
+</aside>
 
-  <!-- Main Application Script -->
-  <script>
-    // =========================================
-    // 2. ALL 46 ACTIVE EMPLOYEES (Central:1, T1:10, T2:6, T3:8, T4:8, T5:7, T6:6)
-    // =========================================
-    const KPI_TEAMS = [
-      {
-        id: 'central',
-        name: 'Central · STL Anupong Sunyalux (Sun)',
-        stl: 'Anupong Sunyalux (Sun)',
-        collapsed: false,
-        members: [
-          { name: 'Janejira Jehlee (Jane)', comp: 2, ans: 31, noAns: 12, leads: 180, made: 2, prod: 104.5 }
-        ]
-      },
-      {
-        id: 't1',
-        name: 'Central Team 1 · Janewit Wongson (Jane)',
-        stl: 'Anupong Sunyalux (Sun)',
-        collapsed: false,
-        members: [
-          { name: 'Pinij Leartpoonyapa (Mod)', comp: 3, ans: 48, noAns: 19, leads: 240, made: 4, prod: 134.2 },
-          { name: 'Darin Chagped (Peach)', comp: 2, ans: 42, noAns: 15, leads: 245, made: 3, prod: 119.0 },
-          { name: 'Wethaga Asaneewuthikorn (View)', comp: 1, ans: 36, noAns: 22, leads: 210, made: 1, prod: 88.5 },
-          { name: 'Veeraya Sananrueangsak (Bam)', comp: 0, ans: 14, noAns: 9, leads: 90, made: 0, prod: 42.0 },
-          { name: 'Chatchai Kiatkraisorn (Ice)', comp: 2, ans: 39, noAns: 14, leads: 200, made: 2, prod: 101.4 },
-          { name: 'Nattaporn Srisuk (Prae)', comp: 1, ans: 34, noAns: 18, leads: 175, made: 2, prod: 96.2 },
-          { name: 'Supakit Boonma (Bank)', comp: 2, ans: 41, noAns: 16, leads: 215, made: 3, prod: 112.8 },
-          { name: 'Kanyarat Phromma (Fern)', comp: 1, ans: 29, noAns: 20, leads: 165, made: 1, prod: 81.3 },
-          { name: 'Thanawat Chaiyawat (Arm)', comp: 3, ans: 46, noAns: 11, leads: 230, made: 3, prod: 121.6 },
-          { name: 'Waranya Limsiri (Bow)', comp: 2, ans: 38, noAns: 13, leads: 195, made: 2, prod: 103.5 }
-        ]
-      },
-      {
-        id: 't2',
-        name: 'Central Team 2 · Nung',
-        stl: 'Anupong Sunyalux (Sun)',
-        collapsed: false,
-        members: [
-          { name: 'Pattarawadee Chanthong (Ning)', comp: 2, ans: 35, noAns: 15, leads: 190, made: 2, prod: 102.0 },
-          { name: 'Kittipong Sae-Lim (Ohm)', comp: 1, ans: 31, noAns: 17, leads: 160, made: 1, prod: 89.4 },
-          { name: 'Siriporn Rattana (Ploy)', comp: 3, ans: 49, noAns: 10, leads: 250, made: 4, prod: 128.7 },
-          { name: 'Aphichat Suksawat (Best)', comp: 2, ans: 40, noAns: 14, leads: 205, made: 2, prod: 105.1 },
-          { name: 'Jiraporn Wongsri (May)', comp: 1, ans: 28, noAns: 19, leads: 150, made: 1, prod: 79.8 },
-          { name: 'Tanakorn Inthachai (Boss)', comp: 2, ans: 37, noAns: 16, leads: 195, made: 2, prod: 99.5 }
-        ]
-      },
-      {
-        id: 't3',
-        name: 'Central Team 3 · Ple',
-        stl: 'Phongchayut Apiwattanakul (O)',
-        collapsed: false,
-        members: [
-          { name: 'Chonlada Khamta (Gift)', comp: 2, ans: 40, noAns: 13, leads: 210, made: 3, prod: 110.2 },
-          { name: 'Pongsakorn Namsai (Top)', comp: 1, ans: 30, noAns: 16, leads: 160, made: 1, prod: 84.5 },
-          { name: 'Noppawan Srichan (Fah)', comp: 3, ans: 45, noAns: 11, leads: 225, made: 3, prod: 118.9 },
-          { name: 'Wutthichai Kaewmanee (Boy)', comp: 2, ans: 36, noAns: 17, leads: 185, made: 2, prod: 97.6 },
-          { name: 'Sasithorn Bunmee (June)', comp: 2, ans: 38, noAns: 14, leads: 195, made: 2, prod: 103.1 },
-          { name: 'Parinya Thongdee (Art)', comp: 1, ans: 27, noAns: 19, leads: 145, made: 1, prod: 77.4 },
-          { name: 'Kamolwan Chaisiri (Kwang)', comp: 2, ans: 41, noAns: 13, leads: 215, made: 3, prod: 111.7 },
-          { name: 'Nicha Petchsuk (Mint)', comp: 2, ans: 43, noAns: 12, leads: 220, made: 3, prod: 115.4 }
-        ]
-      },
-      {
-        id: 't4',
-        name: 'Central Team 4 · Aom',
-        stl: 'Phongchayut Apiwattanakul (O)',
-        collapsed: false,
-        members: [
-          { name: 'Teerapong Chaimongkol (Oak)', comp: 2, ans: 37, noAns: 14, leads: 190, made: 2, prod: 100.8 },
-          { name: 'Pimchanok Ratanapong (Pam)', comp: 3, ans: 44, noAns: 10, leads: 220, made: 3, prod: 117.3 },
-          { name: 'Kritsada Panya (Win)', comp: 1, ans: 32, noAns: 18, leads: 165, made: 1, prod: 87.9 },
-          { name: 'Malinee Sukhum (Oil)', comp: 2, ans: 39, noAns: 15, leads: 205, made: 2, prod: 104.2 },
-          { name: 'Narin Phromsuk (Got)', comp: 1, ans: 29, noAns: 16, leads: 155, made: 1, prod: 82.6 },
-          { name: 'Areerat Boonnak (Nan)', comp: 2, ans: 42, noAns: 12, leads: 215, made: 3, prod: 114.0 },
-          { name: 'Rattapong Meechai (Golf)', comp: 1, ans: 33, noAns: 18, leads: 170, made: 1, prod: 86.2 },
-          { name: 'Orathai Sornchai (Fon)', comp: 2, ans: 39, noAns: 15, leads: 200, made: 2, prod: 101.8 }
-        ]
-      },
-      {
-        id: 't5',
-        name: 'Central Team 5 · Pui',
-        stl: 'Rapeephong Khumdee (Toon)',
-        collapsed: false,
-        members: [
-          { name: 'Supaporn Jittra (Noon)', comp: 2, ans: 40, noAns: 14, leads: 205, made: 2, prod: 105.7 },
-          { name: 'Anucha Wongsawat (Tee)', comp: 1, ans: 33, noAns: 17, leads: 170, made: 1, prod: 89.1 },
-          { name: 'Bussaba Lertchai (Bee)', comp: 3, ans: 47, noAns: 11, leads: 235, made: 4, prod: 125.4 },
-          { name: 'Chaiwat Siripol (Max)', comp: 2, ans: 36, noAns: 15, leads: 185, made: 2, prod: 98.3 },
-          { name: 'Duangjai Srisai (Aey)', comp: 1, ans: 28, noAns: 20, leads: 150, made: 1, prod: 78.5 },
-          { name: 'Ekkachai Somboon (Bas)', comp: 2, ans: 39, noAns: 13, leads: 200, made: 2, prod: 102.9 },
-          { name: 'Kanokwan Phetdee (Mind)', comp: 2, ans: 41, noAns: 12, leads: 210, made: 3, prod: 112.1 }
-        ]
-      },
-      {
-        id: 't6',
-        name: 'Central Team 6 · Nok',
-        stl: 'Rapeephong Khumdee (Toon)',
-        collapsed: false,
-        members: [
-          { name: 'Ladda Chanthaburi (Joy)', comp: 2, ans: 38, noAns: 14, leads: 195, made: 2, prod: 101.6 },
-          { name: 'Manop Srisuk (Note)', comp: 1, ans: 31, noAns: 18, leads: 160, made: 1, prod: 85.4 },
-          { name: 'Natcha Klinhom (Earn)', comp: 3, ans: 46, noAns: 10, leads: 230, made: 3, prod: 122.8 },
-          { name: 'Peerapat Yodrak (Jay)', comp: 2, ans: 37, noAns: 15, leads: 190, made: 2, prod: 99.7 },
-          { name: 'Rujira Thongchai (Aim)', comp: 1, ans: 30, noAns: 19, leads: 155, made: 1, prod: 80.9 },
-          { name: 'Somchai Prasert (Nut)', comp: 2, ans: 42, noAns: 12, leads: 215, made: 3, prod: 113.5 }
-        ]
+<!-- Custom Toast & Confirm Modal -->
+<div id="toast-container" class="toast-container"></div>
+<div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal(false)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 id="confirm-title">ยืนยันการดำเนินการ</h3>
+    <p id="confirm-message">คุณแน่ใจหรือไม่?</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirmModal(false)">ยกเลิก</button>
+      <button id="confirm-ok-btn" class="btn btn-danger" onclick="closeConfirmModal(true)">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS & Firebase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_SHORT_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const LEAVE_COLORS = { AL:'#2563EB', SL:'#E11D48', BL:'#D97706', OL:'#059669' };
+const LEAVE_STORAGE_KEY = 'lk_leave_events_v3';
+const KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
+
+/* Super Admin Emails (lowercase for case-insensitive matching) */
+const SUPER_ADMINS = [
+  'anupong.sun1994@gmail.com',
+  'rapeephong.kh@gmail.com',
+  'sareeya.sy@gmail.com',
+  'jarintorn.vmkts@gmail.com'
+];
+
+/* Firebase Configuration */
+const firebaseConfig = {
+  apiKey: "AIzaSyB3xrMNoOiwqBJqg24Kwof-KVtl6C1o-MY",
+  authDomain: "leave-kpi-hub.firebaseapp.com",
+  projectId: "leave-kpi-hub",
+  storageBucket: "leave-kpi-hub.firebasestorage.app",
+  messagingSenderId: "1056952196244",
+  appId: "1:1056952196244:web:fc051eccf599827bfe6881",
+  measurementId: "G-49NCXKEL60"
+};
+
+let fbApp = null, auth = null, db = null;
+let currentUser = null;
+let adminEmails = [...SUPER_ADMINS];
+let unsubLeaves = null;
+let unsubAdmins = null;
+let confirmResolver = null;
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s ease';
+    setTimeout(() => el.remove(), 260);
+  }, 3200);
+}
+
+function openConfirmModal(title, message, okLabel = 'ยืนยัน') {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-message').textContent = message;
+    document.getElementById('confirm-ok-btn').textContent = okLabel;
+    document.getElementById('confirm-modal').classList.remove('hidden');
+  });
+}
+
+function closeConfirmModal(result) {
+  document.getElementById('confirm-modal').classList.add('hidden');
+  if (confirmResolver) {
+    const r = confirmResolver;
+    confirmResolver = null;
+    r(result);
+  }
+}
+
+function isSuperAdmin(email) {
+  return !!email && SUPER_ADMINS.includes(email.toLowerCase());
+}
+function isAuthorizedEditor(email) {
+  if (!email) return false;
+  const lower = email.toLowerCase();
+  return SUPER_ADMINS.includes(lower) || adminEmails.includes(lower);
+}
+
+function setSyncStatus(mode, text) {
+  const pill = document.getElementById('fb-status-pill');
+  const label = document.getElementById('fb-status-text');
+  if (!pill || !label) return;
+  pill.classList.toggle('offline', mode !== 'live');
+  label.textContent = text;
+}
+
+function startLeaveListener() {
+  if (unsubLeaves || !db) return;
+  unsubLeaves = db.collection('leaveEvents').onSnapshot(snapshot => {
+    const remote = {};
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        remote[doc.id] = data.items;
       }
-    ];
-
-    // =========================================
-    // 3. CUSTOM TOAST & CONFIRM MODAL (NO alert/confirm)
-    // =========================================
-    function showToast(message, type = 'info') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const normType = type === 'success' ? 'good' : type === 'error' ? 'bad' : type;
-      const icon = normType === 'good' ? '✅' : normType === 'bad' ? '⚠️' : normType === 'warn' ? '🔔' : 'ℹ️';
-      el.className = `toast ${normType}`;
-      el.innerHTML = `<span>${icon}</span><span>${message}</span>`;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        el.style.transition = 'all 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, 3400);
+    });
+    leaveEvents = remote;
+    saveLeaveEventsLocal();
+    renderCalendar();
+    renderKpiTeams();
+    if (!document.getElementById('drawer').classList.contains('hidden')) {
+      renderDrawerItems();
     }
+    setSyncStatus('live', currentUser ? 'Firebase Live' : 'Live (Read-Only)');
+  }, err => {
+    console.warn('Firestore leaveEvents error:', err);
+    setSyncStatus('offline', 'Local Mode');
+  });
+}
 
-    function openConfirmModal({ title, message, onConfirm }) {
-      document.getElementById('confirm-title').textContent = title || 'ยืนยันการดำเนินการ';
-      document.getElementById('confirm-message').textContent = message || 'คุณแน่ใจหรือไม่?';
-      confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
-      document.getElementById('confirm-modal').classList.remove('hidden');
+function startAdminListener() {
+  if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
+  if (!db || !currentUser) return;
+  unsubAdmins = db.collection('config').doc('admins').onSnapshot(doc => {
+    if (doc.exists && Array.isArray(doc.data().emails)) {
+      const list = doc.data().emails.map(e => String(e).toLowerCase());
+      adminEmails = Array.from(new Set([...SUPER_ADMINS, ...list]));
+    } else {
+      adminEmails = [...SUPER_ADMINS];
     }
+    updateAccountUI();
+  }, err => {
+    console.warn('Firestore admins error:', err);
+  });
+}
 
-    function closeConfirmModal(confirmed) {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      const cb = confirmCallback;
-      confirmCallback = null;
-      if (confirmed && cb) cb();
+function initFirebase() {
+  try {
+    if (typeof firebase === 'undefined') {
+      setSyncStatus('offline', 'Local Mode');
+      return;
     }
+    fbApp = firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    startLeaveListener();
 
-    // =========================================
-    // 4. STATE, DATES & STORAGE
-    // =========================================
-    const LS_LEAVE_KEY = 'lk_leave_events_v3';
-    const LS_KPI_KEY = 'lk_kpi_daily_v3';
-    const LS_KPI_DATE_KEY = 'lk_kpi_last_date_bkk';
-    const LS_THEME_KEY = 'lk_theme';
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      updateAccountUI();
+      if (user) {
+        startAdminListener();
+        setSyncStatus('live', 'Firebase Live');
+      } else {
+        if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
+        setSyncStatus('live', 'Live (Read-Only)');
+      }
+    });
+  } catch (err) {
+    console.warn('Firebase init fallback to local:', err);
+    setSyncStatus('offline', 'Local Mode');
+  }
+}
 
-    function getBangkokDateStr(d = new Date()) {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(d);
+function signInWithGoogle() {
+  if (!auth) return showToast('ไม่สามารถเชื่อมต่อ Firebase Auth ได้', 'bad');
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(err => {
+    showToast('เข้าสู่ระบบไม่สำเร็จ: ' + err.message, 'bad');
+  });
+}
+
+function signOutGoogle() {
+  if (!auth) return;
+  auth.signOut().then(() => showToast('ออกจากระบบแล้ว', 'info'));
+}
+
+function updateAccountUI() {
+  const btnLabel = document.getElementById('auth-btn-label');
+  const accName = document.getElementById('account-name');
+  const accEmail = document.getElementById('account-email');
+  const roleBadge = document.getElementById('account-role-badge');
+  const btnIn = document.getElementById('btn-google-signin');
+  const btnOut = document.getElementById('btn-google-signout');
+  const adminPanel = document.getElementById('admin-panel');
+
+  if (!currentUser) {
+    btnLabel.textContent = 'Sign In';
+    accName.textContent = 'ยังไม่ได้เข้าสู่ระบบ';
+    accEmail.textContent = 'ดูข้อมูลวันลาแบบ Live ได้ทันที · กรุณาเข้าสู่ระบบเพื่อแก้ไขข้อมูล';
+    roleBadge.textContent = 'Viewer / Read-Only';
+    roleBadge.className = 'badge badge-warn';
+    btnIn.classList.remove('hidden');
+    btnOut.classList.add('hidden');
+    adminPanel.classList.add('hidden');
+    return;
+  }
+
+  const email = (currentUser.email || '').toLowerCase();
+  const isSuper = isSuperAdmin(email);
+  const isAdmin = isAuthorizedEditor(email);
+
+  btnLabel.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Account';
+  accName.textContent = currentUser.displayName || 'Google User';
+  accEmail.textContent = currentUser.email || '';
+  btnIn.classList.add('hidden');
+  btnOut.classList.remove('hidden');
+
+  if (isSuper) {
+    roleBadge.textContent = 'Super Admin';
+    roleBadge.className = 'badge badge-good';
+    adminPanel.classList.remove('hidden');
+    renderAdminList();
+  } else if (isAdmin) {
+    roleBadge.textContent = 'Admin';
+    roleBadge.className = 'badge badge-info';
+    adminPanel.classList.add('hidden');
+  } else {
+    roleBadge.textContent = 'Viewer (อ่านอย่างเดียว)';
+    roleBadge.className = 'badge badge-warn';
+    adminPanel.classList.add('hidden');
+  }
+}
+
+function renderAdminList() {
+  const el = document.getElementById('admin-list');
+  if (!el) return;
+  el.innerHTML = adminEmails.map(email => {
+    const locked = SUPER_ADMINS.includes(email);
+    return `
+      <div class="drawer-item" style="padding:8px 10px;font-size:12.5px">
+        <span style="word-break:break-all">${email}${locked ? ' <strong>(Super)</strong>' : ''}</span>
+        ${locked ? '' : `<button class="btn btn-icon" style="min-height:30px;width:30px" onclick="removeAdminEmail('${email}')" title="ลบ">×</button>`}
+      </div>`;
+  }).join('');
+}
+function renderAdminLists() { renderAdminList(); }
+
+function addAdminEmail() {
+  if (!db || !currentUser || !isSuperAdmin(currentUser.email)) return;
+  const input = document.getElementById('new-admin-email');
+  const email = input.value.trim().toLowerCase();
+  if (!email || !email.includes('@')) return showToast('กรุณากรอกอีเมลให้ถูกต้อง', 'warn');
+  const updated = Array.from(new Set([...adminEmails, email]));
+  db.collection('config').doc('admins').set({ emails: updated }, { merge: true }).then(() => {
+    input.value = '';
+    showToast('เพิ่มสิทธิ์ Admin เรียบร้อย', 'good');
+  }).catch(err => showToast('บันทึกไม่สำเร็จ: ' + err.message, 'bad'));
+}
+
+function removeAdminEmail(email) {
+  if (!db || !currentUser || !isSuperAdmin(currentUser.email)) return;
+  const updated = adminEmails.filter(e => e !== email || SUPER_ADMINS.includes(e));
+  db.collection('config').doc('admins').set({ emails: updated }, { merge: true })
+    .then(() => showToast('ลบสิทธิ์ Admin เรียบร้อย', 'info'))
+    .catch(err => showToast('ลบไม่สำเร็จ: ' + err.message, 'bad'));
+}
+
+function getBangkokDateStr() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+}
+function formatThaiDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return `${d} ${MONTHS_TH[m - 1]} ${y}`;
+}
+function formatBangkokDisplayDate() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric'
+  }).format(new Date());
+}
+
+let curDate = new Date(2026, 11, 17);
+let calMode = 'month';
+let activeDrawerDate = getBangkokDateStr();
+let activeTypes = new Set(['AL', 'SL', 'BL', 'OL']);
+
+const KPI_TEAMS = [
+  { id: 'C0', title: 'Central · STL Anupong Sunyalux (Sun)', members: [
+    { name: 'Janejira Jehlee', comp: 2, ans: 31, noAns: 85, leads: 205, made: 2, prod: 104.5 }
+  ]},
+  { id: 'T1', title: 'Central Team 1 · Janewit Wongson (Jane)', members: [
+    { name: 'Darin Chagped (Peach)', comp: 3, ans: 35, noAns: 104, leads: 245, made: 3, prod: 119.8 },
+    { name: 'Pinij Leartpoonyapa (Mod)', comp: 4, ans: 38, noAns: 92, leads: 240, made: 4, prod: 134.2 },
+    { name: 'Veeraya Sananrueangsak (Bam)', comp: 0, ans: 0, noAns: 0, leads: 0, made: 0, prod: 0.0 },
+    { name: 'Wethaga Asaneewuthikorn (View)', comp: 1, ans: 29, noAns: 88, leads: 210, made: 1, prod: 88.5 },
+    { name: 'Vintita Sunmin', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 106.0 },
+    { name: 'Sittichot Thamsawet', comp: 2, ans: 30, noAns: 86, leads: 200, made: 1, prod: 96.4 },
+    { name: 'Supaporn Putawong', comp: 3, ans: 34, noAns: 95, leads: 225, made: 3, prod: 115.2 },
+    { name: 'Saritpong Poyprakhon', comp: 1, ans: 27, noAns: 80, leads: 195, made: 1, prod: 84.0 },
+    { name: 'Poommin Bunterng', comp: 2, ans: 33, noAns: 91, leads: 218, made: 2, prod: 102.8 },
+    { name: 'Nalin Sombunying', comp: 2, ans: 31, noAns: 89, leads: 212, made: 2, prod: 101.5 }
+  ]},
+  { id: 'T2', title: 'Central Team 2 · Thanyakarn Athichotrungwit (Yim)', members: [
+    { name: 'Supalak Mekkhuntod', comp: 2, ans: 32, noAns: 88, leads: 210, made: 2, prod: 105.0 },
+    { name: 'Puwanat Kerdsing', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 89.2 },
+    { name: 'Natthaya Phakaew', comp: 3, ans: 36, noAns: 97, leads: 232, made: 3, prod: 118.4 },
+    { name: 'Sureerat Thongbor', comp: 2, ans: 30, noAns: 84, leads: 204, made: 2, prod: 100.6 },
+    { name: 'Chanya Siriraksa', comp: 2, ans: 31, noAns: 86, leads: 206, made: 1, prod: 95.8 },
+    { name: 'Dhonnaya Ariyahthaveepakdee', comp: 3, ans: 34, noAns: 93, leads: 222, made: 2, prod: 110.2 }
+  ]},
+  { id: 'T3', title: 'Central Team 3 · Veeraya Atthasetthakorn (Kaioou)', members: [
+    { name: 'Wipada Yangkruea', comp: 2, ans: 31, noAns: 88, leads: 212, made: 2, prod: 102.0 },
+    { name: 'Pajaree Sinthunava', comp: 1, ans: 29, noAns: 81, leads: 196, made: 1, prod: 91.5 },
+    { name: 'Ratchaprapa Rattanaburee', comp: 3, ans: 35, noAns: 96, leads: 228, made: 3, prod: 116.0 },
+    { name: 'Jeerawan Kwanmuang', comp: 2, ans: 30, noAns: 85, leads: 205, made: 2, prod: 101.2 },
+    { name: 'Ardnarong Panchamnankar', comp: 2, ans: 32, noAns: 89, leads: 214, made: 1, prod: 97.4 },
+    { name: 'Ronnakorn Maichai', comp: 3, ans: 34, noAns: 92, leads: 224, made: 2, prod: 109.8 },
+    { name: 'Natchapol Chaisiri', comp: 1, ans: 28, noAns: 79, leads: 190, made: 1, prod: 86.5 },
+    { name: 'Supanat Thongdee', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 103.4 }
+  ]},
+  { id: 'T4', title: 'Central Team 4 · Thatchaphon Charoenchamratcheep (Tan)', members: [
+    { name: 'Ekapon Suntornwetchchaphong', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 102.5 },
+    { name: 'Pisamai Mahawong', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 114.6 },
+    { name: 'Nucharee Kawcharoen', comp: 1, ans: 28, noAns: 82, leads: 198, made: 1, prod: 88.9 },
+    { name: 'Patorn Pusri', comp: 2, ans: 32, noAns: 90, leads: 215, made: 2, prod: 104.2 },
+    { name: 'Naruntorn Meetaem', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 96.0 },
+    { name: 'Supawit Khrueatiao', comp: 3, ans: 34, noAns: 91, leads: 220, made: 2, prod: 111.0 },
+    { name: 'Ratchaneegorn Nawongduang', comp: 2, ans: 31, noAns: 88, leads: 210, made: 2, prod: 101.8 },
+    { name: 'Theekhayu Wangweera', comp: 1, ans: 27, noAns: 80, leads: 192, made: 1, prod: 85.4 }
+  ]},
+  { id: 'T5', title: 'Central Team 5 · Kanisorn Yotthikai (King)', members: [
+    { name: 'Siriporn Neamsupap', comp: 2, ans: 32, noAns: 88, leads: 212, made: 2, prod: 104.0 },
+    { name: 'Hatairat Taweeratchawalerd', comp: 3, ans: 35, noAns: 95, leads: 228, made: 3, prod: 116.5 },
+    { name: 'Chanphen Champeng', comp: 1, ans: 29, noAns: 83, leads: 200, made: 1, prod: 90.2 },
+    { name: 'Veerada Khunthong', comp: 2, ans: 31, noAns: 87, leads: 208, made: 2, prod: 102.6 },
+    { name: 'Phetcharat Chaiyamon', comp: 2, ans: 30, noAns: 85, leads: 204, made: 1, prod: 95.5 },
+    { name: 'Warawit Kunnika', comp: 3, ans: 34, noAns: 92, leads: 222, made: 2, prod: 110.4 },
+    { name: 'Sinettra Luansuksan', comp: 2, ans: 31, noAns: 86, leads: 206, made: 2, prod: 101.2 }
+  ]},
+  { id: 'T6', title: 'Central Team 6 · Kannika Sa-Nguansai (Tip)', members: [
+    { name: 'Thanakrid Wongkarat', comp: 2, ans: 31, noAns: 87, leads: 210, made: 2, prod: 103.5 },
+    { name: 'Wasuthorn Tharee', comp: 1, ans: 28, noAns: 81, leads: 196, made: 1, prod: 89.8 },
+    { name: 'Thanakan Taweepansurn', comp: 3, ans: 35, noAns: 94, leads: 226, made: 3, prod: 115.0 },
+    { name: 'Kaveena Boonsod', comp: 2, ans: 32, noAns: 89, leads: 214, made: 2, prod: 104.8 },
+    { name: 'Bussarin Changake', comp: 2, ans: 30, noAns: 84, leads: 202, made: 1, prod: 96.2 },
+    { name: 'Danayagan Kerna', comp: 2, ans: 31, noAns: 86, leads: 208, made: 2, prod: 102.0 }
+  ]}
+];
+
+function findTeamIdByMember(name) {
+  for (const t of KPI_TEAMS) {
+    if (t.members.some(m => m.name === name)) return t.id;
+  }
+  return 'C0';
+}
+
+const DEFAULT_LEAVE_EVENTS = {
+  '2026-12-14': [
+    { name: 'Nalin Sombunying', type: 'AL', teamId: 'T1' },
+    { name: 'Veeraya Sananrueangsak (Bam)', type: 'SL', teamId: 'T1' }
+  ],
+  '2026-12-15': [{ name: 'Supaporn Putawong', type: 'SL', teamId: 'T1' }],
+  '2026-12-17': [
+    { name: 'Pinij Leartpoonyapa (Mod)', type: 'AL', teamId: 'T1' },
+    { name: 'Veeraya Sananrueangsak (Bam)', type: 'AL', teamId: 'T1' },
+    { name: 'Patorn Pusri', type: 'BL', teamId: 'T4' },
+    { name: 'Thanakrid Wongkarat', type: 'OL', teamId: 'T6' }
+  ],
+  '2026-12-18': [
+    { name: 'Warawit Kunnika', type: 'AL', teamId: 'T5' },
+    { name: 'Kaveena Boonsod', type: 'AL', teamId: 'T6' }
+  ]
+};
+
+function loadLeaveEventsLocal() {
+  try {
+    const raw = localStorage.getItem(LEAVE_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_LEAVE_EVENTS));
+}
+let leaveEvents = loadLeaveEventsLocal();
+
+function saveLeaveEventsLocal() {
+  try { localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(leaveEvents)); } catch (e) {}
+}
+
+function getMemberLeaveForDate(dateStr, memberName) {
+  const list = leaveEvents[dateStr] || [];
+  const found = list.find(ev => ev.name === memberName);
+  return found ? found.type : '-';
+}
+
+function setMemberLeaveForDate(dateStr, memberName, newLeave) {
+  if (!leaveEvents[dateStr]) leaveEvents[dateStr] = [];
+  leaveEvents[dateStr] = leaveEvents[dateStr].filter(ev => ev.name !== memberName);
+  if (newLeave && newLeave !== '-') {
+    leaveEvents[dateStr].push({ name: memberName, type: newLeave, teamId: findTeamIdByMember(memberName) });
+  }
+  const items = leaveEvents[dateStr];
+  if (items.length === 0) delete leaveEvents[dateStr];
+  saveLeaveEventsLocal();
+
+  if (db && currentUser && isAuthorizedEditor(currentUser.email)) {
+    const ref = db.collection('leaveEvents').doc(dateStr);
+    if (items.length === 0) ref.delete().catch(err => console.warn('Firestore delete error:', err));
+    else ref.set({ items, updatedBy: currentUser.email, updatedAt: new Date().toISOString() }).catch(err => console.warn('Firestore set error:', err));
+  }
+
+  renderCalendar();
+  renderKpiTeams();
+  if (!document.getElementById('drawer').classList.contains('hidden') && activeDrawerDate === dateStr) {
+    renderDrawerItems();
+  }
+}
+
+function resetKpiMetricsOnly() {
+  KPI_TEAMS.forEach(team => {
+    team.members.forEach(m => { m.comp = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0.0; });
+  });
+}
+
+async function manualResetKpi() {
+  const ok = await openConfirmModal(
+    'ยืนยันการ Reset KPI',
+    'ต้องการรีเซ็ตตัวเลข KPI วันนี้เป็น 0 ทั้งหมดใช่ไหมครับ? (ข้อมูลวันลาในปฏิทินและคอลัมน์ Leave จะไม่ถูกลบ)',
+    'รีเซ็ตเป็น 0'
+  );
+  if (!ok) return;
+  resetKpiMetricsOnly();
+  try { localStorage.setItem(KPI_DATE_KEY, getBangkokDateStr()); } catch (e) {}
+  renderKpiTeams();
+  showToast('รีเซ็ตตัวเลข KPI วันนี้เป็น 0 เรียบร้อยแล้ว (วันลายังอยู่ครบตามปกติ)', 'good');
+}
+
+function checkMidnightKpiReset(forceRender = false) {
+  const todayStr = getBangkokDateStr();
+  let lastDate = null;
+  try { lastDate = localStorage.getItem(KPI_DATE_KEY); } catch (e) {}
+  const labelEl = document.getElementById('kpi-date-label');
+  if (labelEl) labelEl.textContent = formatBangkokDisplayDate();
+
+  if (lastDate && lastDate !== todayStr) {
+    resetKpiMetricsOnly();
+    try { localStorage.setItem(KPI_DATE_KEY, todayStr); } catch (e) {}
+    if (forceRender) { renderCalendar(); renderKpiTeams(); }
+  } else if (!lastDate) {
+    try { localStorage.setItem(KPI_DATE_KEY, todayStr); } catch (e) {}
+  }
+}
+
+function populateEmployeeSelect() {
+  const sel = document.getElementById('new-leave-name');
+  sel.innerHTML = KPI_TEAMS.map(t =>
+    `<optgroup label="${t.title}">` + t.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('') + `</optgroup>`
+  ).join('');
+}
+
+function toggleTypeFilter(btn) {
+  const type = btn.dataset.type;
+  btn.classList.toggle('active');
+  if (activeTypes.has(type)) activeTypes.delete(type);
+  else activeTypes.add(type);
+  renderCalendar();
+}
+
+function getFilteredEvents(dateStr) {
+  const teamVal = document.getElementById('team-filter')?.value || 'all';
+  return (leaveEvents[dateStr] || []).filter(ev => activeTypes.has(ev.type) && (teamVal === 'all' || ev.teamId === teamVal));
+}
+
+function updateCalendarSummaryCards() {
+  const todayStr = getBangkokDateStr();
+  const counts = { AL: 0, SL: 0, BL: 0, OL: 0 };
+  let totalAll = 0;
+  Object.values(leaveEvents).forEach(list => list.forEach(ev => { totalAll++; if (counts[ev.type] !== undefined) counts[ev.type]++; }));
+  const todayCount = (leaveEvents[todayStr] || []).length;
+  document.getElementById('cal-stat-total').innerHTML = `${totalAll}<small>รายการ</small>`;
+  document.getElementById('cal-stat-today').innerHTML = `${todayCount}<small>คน</small>`;
+  document.getElementById('cal-stat-today-date').textContent = formatThaiDate(todayStr);
+
+  const sum = totalAll || 1;
+  document.getElementById('cal-ratio-bar').innerHTML = `
+    <span style="width:${(counts.AL/sum)*100}%;background:#2563EB"></span>
+    <span style="width:${(counts.SL/sum)*100}%;background:#E11D48"></span>
+    <span style="width:${(counts.BL/sum)*100}%;background:#D97706"></span>
+    <span style="width:${(counts.OL/sum)*100}%;background:#059669"></span>
+  `;
+  document.getElementById('cal-ratio-legend').innerHTML = `
+    <span><strong style="color:#2563EB">AL</strong> ${counts.AL}</span>
+    <span><strong style="color:#E11D48">SL</strong> ${counts.SL}</span>
+    <span><strong style="color:#D97706">BL</strong> ${counts.BL}</span>
+    <span><strong style="color:#059669">OL</strong> ${counts.OL}</span>
+  `;
+}
+
+function shortName(fullName) {
+  const m = fullName.match(/\(([^)]+)\)/);
+  return m ? m[1] : fullName.split(' ')[0];
+}
+
+function renderCalendar() {
+  updateCalendarSummaryCards();
+  const todayStr = getBangkokDateStr();
+  const y = curDate.getFullYear(), m = curDate.getMonth(), d = curDate.getDate();
+  const pad = n => String(n).padStart(2, '0');
+
+  if (calMode === 'month') {
+    const grid = document.getElementById('cal-month-view');
+    const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    let html = ['จ','อ','พ','พฤ','ศ','ส','อา'].map(w => `<div class="cal-dow">${w}</div>`).join('');
+    for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty-mobile" style="background:var(--bg-subtle);cursor:default"></div>`;
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const evs = getFilteredEvents(dateStr);
+      const isToday = dateStr === todayStr;
+      const dow = (firstDow + day - 1) % 7;
+      const cls = `cal-cell${dow >= 5 ? ' weekend' : ''}${isToday ? ' today' : ''}${evs.length >= 4 ? ' heat-high' : evs.length >= 2 ? ' heat-mid' : ''}${evs.length === 0 && !isToday ? ' empty-mobile' : ''}`;
+      const itemsHtml = evs.map(ev => `<div class="leave-item leave-${ev.type.toLowerCase()}"><b style="background:${LEAVE_COLORS[ev.type]}">${ev.type}</b>${shortName(ev.name)}</div>`).join('');
+      html += `<div class="${cls}" onclick="openDrawer('${dateStr}')"><div class="cal-head">${isToday ? `<span class="cal-today-badge">${day} ${MONTHS_SHORT_TH[m]}</span>` : `<span>${day} ${MONTHS_SHORT_TH[m]}</span>`}${evs.length ? `<span class="cal-count">${evs.length} คน</span>` : ''}</div><div class="cal-list">${itemsHtml}</div></div>`;
     }
+    grid.innerHTML = html;
+  } else if (calMode === 'day') {
+    const dateStr = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const evs = getFilteredEvents(dateStr);
+    document.getElementById('cal-day-view').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:16px">วันที่ ${formatThaiDate(dateStr)}</strong>
+        <button class="btn btn-primary" onclick="openDrawer('${dateStr}')"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>เพิ่ม/จัดการวันลาวันนี้</span></button>
+      </div>
+      <div class="day-detail-list">${evs.length ? evs.map(ev => `<div class="leave-item leave-${ev.type.toLowerCase()}" style="padding:10px 12px"><b style="background:${LEAVE_COLORS[ev.type]}">${ev.type}</b>${ev.name}</div>`).join('') : `<div style="color:var(--text-muted);font-size:13px;padding:8px 0">ยังไม่มีรายการลาในวันนี้</div>`}</div>`;
+  } else if (calMode === 'year') {
+    document.getElementById('cal-year-view').innerHTML = MONTHS_TH.map((name, i) => {
+      const prefix = `${y}-${pad(i + 1)}-`;
+      let cnt = 0;
+      Object.entries(leaveEvents).forEach(([k, v]) => { if (k.startsWith(prefix)) cnt += v.length; });
+      return `<div class="year-month-card ${i === m ? 'active' : ''}" onclick="curDate.setMonth(${i});setCalMode('month', document.querySelector('[data-cal-mode=month]'))"><div class="year-month-name">${name} ${y}</div><div class="year-month-stat">${cnt} รายการลา</div></div>`;
+    }).join('');
+  }
+  updateCalLabel();
+}
 
-    function formatDisplayDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+function renderKpiTeams() {
+  const todayStr = getBangkokDateStr();
+  const filterVal = document.getElementById('kpi-team-filter')?.value || 'all';
+  const teamsToShow = filterVal === 'all' ? KPI_TEAMS : KPI_TEAMS.filter(t => t.id === filterVal);
+  const container = document.getElementById('kpi-teams-container');
+  let totalHead = 0, totalProd = 0, totalMade = 0, totalComp = 0;
+
+  container.innerHTML = teamsToShow.map(team => {
+    const teamProd = team.members.reduce((s, m) => s + m.prod, 0) / (team.members.length || 1);
+    totalHead += team.members.length;
+    totalProd += team.members.reduce((s, m) => s + m.prod, 0);
+    totalMade += team.members.reduce((s, m) => s + m.made, 0);
+    totalComp += team.members.reduce((s, m) => s + m.comp, 0);
+    const badgeCls = teamProd >= 100 ? 'badge-good' : teamProd >= 85 ? 'badge-warn' : 'badge-bad';
+
+    const enriched = team.members.map(m => ({ ...m, leave: getMemberLeaveForDate(todayStr, m.name) }))
+      .sort((a, b) => (a.leave !== '-' ? 1 : 0) - (b.leave !== '-' ? 1 : 0));
+
+    const rows = enriched.map(m => {
+      const statusBadge = m.comp >= 2 ? '<span class="badge badge-good">ปิด Meeting แล้ว</span>'
+        : m.comp === 1 ? '<span class="badge badge-warn">มี Meeting 1 ราย</span>'
+        : '<span class="badge badge-bad">ไม่มี Meeting</span>';
+      const prodBadge = m.prod >= 100 ? 'badge-good' : m.prod >= 85 ? 'badge-warn' : 'badge-bad';
+      const safeName = m.name.replace(/'/g, "\\'");
+      return `
+        <tr${m.leave !== '-' ? ' class="is-leave"' : ''}>
+          <td class="sticky-col" title="${m.name}">${m.name}</td>
+          <td>${statusBadge}</td>
+          <td><strong>${m.comp}</strong></td>
+          <td>${m.ans}</td><td>${m.noAns}</td><td>${m.leads}</td>
+          <td${m.made > 1 ? ' class="made-high"' : ''}>${m.made}</td>
+          <td><span class="badge ${prodBadge}">${m.prod.toFixed(2)}%</span></td>
+          <td>
+            <select class="leave-sel${m.leave !== '-' ? ' lv-' + m.leave : ''}" onchange="setMemberLeaveForDate('${todayStr}', '${safeName}', this.value)">
+              <option value="-"${m.leave==='-'?' selected':''}>-</option>
+              <option value="AL"${m.leave==='AL'?' selected':''}>AL</option>
+              <option value="SL"${m.leave==='SL'?' selected':''}>SL</option>
+              <option value="BL"${m.leave==='BL'?' selected':''}>BL</option>
+              <option value="OL"${m.leave==='OL'?' selected':''}>OL</option>
+            </select>
+          </td>
+        </tr>`;
+    }).join('');
+
+    return `
+      <div class="card team-card">
+        <div class="team-header" onclick="document.getElementById('team-body-${team.id}').classList.toggle('hidden')">
+          <h3><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>${team.title}</h3>
+          <span class="badge ${badgeCls}">เฉลี่ยทีม ${teamProd.toFixed(2)}% · ${team.members.length} คน</span>
+        </div>
+        <div id="team-body-${team.id}" class="table-scroll">
+          <table>
+            <thead><tr><th class="sticky-col">Name</th><th>Meeting Status</th><th>Completed</th><th>Answered</th><th>No Answer</th><th>Leads</th><th>Meetings Made</th><th>Productivity %</th><th>Leave</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('kpi-total-head').innerHTML = `${totalHead}<small>คน</small>`;
+  document.getElementById('kpi-head-meta').textContent = filterVal === 'all' ? 'ครบ 6 ทีม + Central' : 'กำลังแสดงเฉพาะทีมที่เลือก';
+  document.getElementById('kpi-avg-prod').innerHTML = `${(totalProd / (totalHead || 1)).toFixed(1)}<small>%</small>`;
+  document.getElementById('kpi-total-made').innerHTML = `${totalMade}<small>นัด</small>`;
+  document.getElementById('kpi-total-comp').innerHTML = `${totalComp}<small>เคส</small>`;
+}
+
+function initTheme() {
+  let saved = 'light';
+  try { saved = localStorage.getItem('lk_theme') || 'light'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', saved);
+  document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.t === saved));
+}
+function setTheme(name, btn) {
+  document.documentElement.setAttribute('data-theme', name);
+  try { localStorage.setItem('lk_theme', name); } catch (e) {}
+  document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('theme-popover').classList.add('hidden');
+}
+function toggleThemePopover() { document.getElementById('theme-popover').classList.toggle('hidden'); }
+function switchView(view, btn) {
+  document.getElementById('view-cal').classList.toggle('hidden', view !== 'cal');
+  document.getElementById('view-kpi').classList.toggle('hidden', view !== 'kpi');
+  document.querySelectorAll('.dock-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('theme-popover').classList.add('hidden');
+  if (view === 'kpi') renderKpiTeams();
+  else renderCalendar();
+}
+function switchPage(page, btn) { switchView(page, btn); }
+function setCalMode(mode, btn) {
+  calMode = mode;
+  document.querySelectorAll('[data-cal-mode]').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('cal-month-view').classList.toggle('hidden', mode !== 'month');
+  document.getElementById('cal-day-view').classList.toggle('hidden', mode !== 'day');
+  document.getElementById('cal-year-view').classList.toggle('hidden', mode !== 'year');
+  renderCalendar();
+}
+function shiftCalendar(dir) {
+  if (calMode === 'day') curDate.setDate(curDate.getDate() + dir);
+  else if (calMode === 'month') curDate.setMonth(curDate.getMonth() + dir);
+  else curDate.setFullYear(curDate.getFullYear() + dir);
+  renderCalendar();
+}
+function goToday() {
+  const [y, m, d] = getBangkokDateStr().split('-').map(Number);
+  curDate = new Date(y, m - 1, d);
+  renderCalendar();
+}
+function updateCalLabel() {
+  const m = MONTHS_TH[curDate.getMonth()], y = curDate.getFullYear(), d = curDate.getDate();
+  const sub = document.getElementById('cal-subtitle');
+  if (calMode === 'day') sub.textContent = `มุมมองรายวัน · ${d} ${m} ${y}`;
+  else if (calMode === 'year') sub.textContent = `มุมมองรายปี · ปี ${y} · คลิกเลือกเดือนที่ต้องการ`;
+  else sub.textContent = `${m} ${y} · ซิงค์ข้อมูลวันลาอัตโนมัติเข้าหน้า KPI Daily และบันทึกผ่าน Firebase`;
+}
+
+function closeAllDrawers() {
+  document.getElementById('drawer-backdrop').classList.add('hidden');
+  document.getElementById('drawer').classList.add('hidden');
+  document.getElementById('account-drawer').classList.add('hidden');
+  document.getElementById('import-drawer')?.classList.add('hidden');
+}
+function openAccountDrawer() {
+  closeAllDrawers();
+  updateAccountUI();
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('account-drawer').classList.remove('hidden');
+}
+function openImportDrawer() {
+  closeAllDrawers();
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('import-drawer').classList.remove('hidden');
+}
+function openDrawer(dateStr) {
+  closeAllDrawers();
+  activeDrawerDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : getBangkokDateStr();
+  document.getElementById('drawer-title').textContent = `รายการลา · ${formatThaiDate(activeDrawerDate)}`;
+  renderDrawerItems();
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('drawer').classList.remove('hidden');
+}
+function renderDrawerItems() {
+  const container = document.getElementById('drawer-items');
+  const list = leaveEvents[activeDrawerDate] || [];
+  if (list.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:8px 0">ยังไม่มีรายการลาในวันนี้</div>`;
+    return;
+  }
+  container.innerHTML = list.map(ev => {
+    const safeName = ev.name.replace(/'/g, "\\'");
+    return `<div class="drawer-item"><span><strong style="color:${LEAVE_COLORS[ev.type]}">${ev.type}</strong> · ${ev.name}</span><button class="btn btn-icon" style="min-height:34px;width:34px" onclick="setMemberLeaveForDate('${activeDrawerDate}', '${safeName}', '-')" title="ลบ"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>`;
+  }).join('');
+}
+function addLeaveItem() {
+  const name = document.getElementById('new-leave-name').value;
+  const type = document.getElementById('new-leave-type').value;
+  if (!name) return;
+  setMemberLeaveForDate(activeDrawerDate, name, type);
+  showToast(`บันทึกวันลา ${type} ให้ ${shortName(name)} แล้ว`, 'good');
+}
+function shareLink() {
+  navigator.clipboard?.writeText(location.href).catch(()=>{});
+  showToast('คัดลอกลิงก์ Central Team Leave Calendar เรียบร้อย', 'good');
+}
+
+function normalizeName(str) {
+  return String(str || '').toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
+}
+function findMemberObj(rawName) {
+  const target = normalizeName(rawName);
+  if (!target) return null;
+  for (const team of KPI_TEAMS) {
+    for (const m of team.members) {
+      const mNorm = normalizeName(m.name);
+      if (mNorm === target || mNorm.includes(target) || target.includes(mNorm.split('(')[0])) return { team, member: m };
     }
-
-    let leaveEvents = {};
+  }
+  return null;
+}
+function readSheetRows(file, cb) {
+  const reader = new FileReader();
+  reader.onload = e => {
     try {
-      leaveEvents = JSON.parse(localStorage.getItem(LS_LEAVE_KEY) || '{}');
-    } catch { leaveEvents = {}; }
-
-    let calView = 'month';
-    let calCursor = new Date(getBangkokDateStr() + 'T00:00:00');
-    let calLeaveFilter = 'ALL';
-
-    // =========================================
-    // 5. KPI RESET (Manual & Automatic Midnight 00:00 ICT)
-    //    Strictly preserves leaveEvents!
-    // =========================================
-    function resetAllKpiMetricsToZero() {
-      KPI_TEAMS.forEach(t => {
-        t.members.forEach(m => {
-          m.comp = 0; m.ans = 0; m.noAns = 0; m.leads = 0; m.made = 0; m.prod = 0;
-        });
-      });
-      saveKpiToStorage();
-      renderKpiPage();
-    }
-
-    function requestResetKpi() {
-      openConfirmModal({
-        title: 'ยืนยันการรีเซ็ต KPI วันนี้',
-        message: 'ต้องการรีเซ็ตตัวเลข KPI วันนี้เป็น 0 ทั้งหมดใช่ไหมครับ? (ข้อมูลวันลาในปฏิทินและคอลัมน์ Leave จะไม่ถูกลบ)',
-        onConfirm: () => {
-          resetAllKpiMetricsToZero();
-          showToast('รีเซ็ตตัวเลข KPI วันนี้เป็น 0 เรียบร้อยแล้ว (วันลายังอยู่ครบตามปกติ)', 'good');
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      cb(null, XLSX.utils.sheet_to_json(ws, { defval: '' }));
+    } catch (err) { cb(err); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function handleImportLeaves() {
+  const file = document.getElementById('file-leaves').files[0];
+  const st = document.getElementById('status-leaves');
+  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Leaves ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ Leaves ก่อนครับ', 'warn'); }
+  if (file.name.toLowerCase().endsWith('.ics')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const blocks = e.target.result.split('BEGIN:VEVENT').slice(1);
+      let count = 0;
+      blocks.forEach(b => {
+        const dt = (b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/) || []);
+        const sum = (b.match(/SUMMARY:(.*)/) || [])[1] || '';
+        if (dt.length === 4 && sum) {
+          const found = findMemberObj(sum);
+          const type = /SL|sick|ป่วย/i.test(sum) ? 'SL' : /BL|business|กิจ/i.test(sum) ? 'BL' : /OL|off|ชดเชย/i.test(sum) ? 'OL' : 'AL';
+          if (found) { setMemberLeaveForDate(`${dt[1]}-${dt[2]}-${dt[3]}`, found.member.name, type); count++; }
         }
       });
-    }
-
-    function checkMidnightKpiReset(force = false) {
-      const todayBkk = getBangkokDateStr();
-      const lastDate = localStorage.getItem(LS_KPI_DATE_KEY);
-      document.getElementById('kpi-date-label').textContent = formatDisplayDate(todayBkk);
-
-      if (force || (lastDate && lastDate !== todayBkk)) {
-        resetAllKpiMetricsToZero();
-        showToast('รีเซ็ตตัวเลข KPI ประจำวันใหม่แล้ว (ข้อมูลวันลายังอยู่ครบ)', 'info');
-      } else if (!lastDate) {
-        localStorage.setItem(LS_KPI_DATE_KEY, todayBkk);
-      } else {
-        loadKpiFromStorage();
-      }
-      localStorage.setItem(LS_KPI_DATE_KEY, todayBkk);
-      renderKpiPage();
-    }
-
-    function saveKpiToStorage() {
-      const map = {};
-      KPI_TEAMS.forEach(t => t.members.forEach(m => {
-        map[m.name] = { comp: m.comp, ans: m.ans, noAns: m.noAns, leads: m.leads, made: m.made, prod: m.prod };
-      }));
-      localStorage.setItem(LS_KPI_KEY, JSON.stringify(map));
-    }
-
-    function loadKpiFromStorage() {
-      try {
-        const map = JSON.parse(localStorage.getItem(LS_KPI_KEY) || '{}');
-        KPI_TEAMS.forEach(t => t.members.forEach(m => {
-          if (map[m.name]) Object.assign(m, map[m.name]);
-        }));
-      } catch {}
-    }
-
-    setInterval(() => {
-      if (localStorage.getItem(LS_KPI_DATE_KEY) !== getBangkokDateStr()) {
-        checkMidnightKpiReset(true);
-      }
-    }, 60000);
-
-    // =========================================
-    // 6. PERMISSIONS & LEAVE SYNC
-    // =========================================
-    function isSuperAdmin(email) {
-      return Boolean(email && SUPER_ADMINS.includes(email.toLowerCase()));
-    }
-
-    function isAuthorizedEditor(email) {
-      if (!email) return false;
-      const e = email.toLowerCase();
-      return SUPER_ADMINS.includes(e) || extraAdmins.map(x => x.toLowerCase()).includes(e);
-    }
-
-    function getMemberLeaveForDate(dateStr, memberName) {
-      return (leaveEvents[dateStr] && leaveEvents[dateStr][memberName]) || '';
-    }
-
-    function setMemberLeaveForDate(dateStr, memberName, leaveType, skipSync = false) {
-      if (!leaveEvents[dateStr]) leaveEvents[dateStr] = {};
-      if (!leaveType) {
-        delete leaveEvents[dateStr][memberName];
-        if (Object.keys(leaveEvents[dateStr]).length === 0) delete leaveEvents[dateStr];
-      } else {
-        leaveEvents[dateStr][memberName] = leaveType;
-      }
-      localStorage.setItem(LS_LEAVE_KEY, JSON.stringify(leaveEvents));
-      renderKpiPage();
-      renderCalendarPage();
-      renderDrawerLeaveList();
-
-      if (!skipSync && db && currentUser && isAuthorizedEditor(currentUser.email)) {
-        db.collection('leaveEvents').doc(dateStr).set(leaveEvents[dateStr] || {}, { merge: false })
-          .catch(err => showToast('ซิงค์วันลาขึ้นคลาวด์ไม่สำเร็จ: ' + err.message, 'warn'));
-      } else if (!skipSync && !currentUser) {
-        showToast('บันทึกเฉพาะในเครื่องนี้ (เข้าสู่ระบบ Admin เพื่อซิงค์ข้ามเครื่อง)', 'warn');
-      }
-    }
-
-    // =========================================
-    // 7. RENDER KPI DAILY PAGE
-    // =========================================
-    function renderKpiPage() {
-      const todayStr = getBangkokDateStr();
-      const filter = document.getElementById('kpi-team-filter').value;
-      const container = document.getElementById('kpi-teams-container');
-      const teamsToShow = filter === 'ALL' ? KPI_TEAMS : KPI_TEAMS.filter(t => t.id === filter);
-
-      let totalStaff = 0, totalLeave = 0, sumProd = 0, sumMade = 0, sumComp = 0;
-
-      container.innerHTML = teamsToShow.map(team => {
-        const sortedMembers = [...team.members].sort((a, b) => {
-          const la = getMemberLeaveForDate(todayStr, a.name) ? 1 : 0;
-          const lb = getMemberLeaveForDate(todayStr, b.name) ? 1 : 0;
-          return la - lb;
-        });
-
-        let tProd = 0;
-        sortedMembers.forEach(m => {
-          totalStaff++;
-          if (getMemberLeaveForDate(todayStr, m.name)) totalLeave++;
-          sumProd += Number(m.prod || 0);
-          tProd += Number(m.prod || 0);
-          sumMade += Number(m.made || 0);
-          sumComp += Number(m.comp || 0);
-        });
-
-        const teamAvg = sortedMembers.length ? (tProd / sortedMembers.length).toFixed(2) : '0.00';
-        const avgBadgeClass = Number(teamAvg) >= 100 ? 'leave-OL' : Number(teamAvg) >= 85 ? 'leave-BL' : 'leave-SL';
-
-        const rowsHtml = sortedMembers.map(m => {
-          const lv = getMemberLeaveForDate(todayStr, m.name);
-          const lvClass = lv ? `leave-${lv}` : 'leave-NONE';
-          const madeClass = m.made > 1 ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : '';
-          const prodClass = m.prod >= 100 ? 'leave-OL' : m.prod >= 85 ? 'leave-BL' : 'leave-SL';
-          const statusLabel = lv ? `ลา (${lv})` : m.made > 1 ? 'On Track' : m.made === 1 ? 'In Progress' : 'No Meeting';
-          const statusClass = lv ? `leave-${lv}` : m.made > 1 ? 'leave-OL' : m.made === 1 ? 'leave-BL' : 'leave-SL';
-          const rowOpacity = lv ? 'opacity-75' : '';
-          const escName = m.name.replace(/'/g, "\\'");
-
-          return `
-            <tr class="border-t transition hover:bg-black/5 dark:hover:bg-white/5 ${rowOpacity}" style="border-color: var(--border);">
-              <td class="sticky-col px-3 py-2.5 text-xs font-semibold" title="${m.name}">${m.name}</td>
-              <td class="px-2 py-2 text-center">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${statusClass}">${statusLabel}</span>
-              </td>
-              <td class="px-3 py-2.5 text-center text-xs font-semibold">${m.comp}</td>
-              <td class="px-3 py-2.5 text-center text-xs">${m.ans}</td>
-              <td class="px-3 py-2.5 text-center text-xs" style="color: var(--text-muted);">${m.noAns}</td>
-              <td class="px-3 py-2.5 text-center text-xs">${m.leads}</td>
-              <td class="px-3 py-2.5 text-center text-xs ${madeClass}">${m.made}</td>
-              <td class="px-3 py-2.5 text-center">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${prodClass}">${Number(m.prod).toFixed(1)}%</span>
-              </td>
-              <td class="px-2 py-2 text-center">
-                <select onchange="onKpiLeaveChange('${escName}', this.value)" class="px-2 py-1 rounded-lg text-[11px] font-bold outline-none cursor-pointer ${lvClass}">
-                  <option value="" ${lv === '' ? 'selected' : ''}>-</option>
-                  <option value="AL" ${lv === 'AL' ? 'selected' : ''}>AL</option>
-                  <option value="SL" ${lv === 'SL' ? 'selected' : ''}>SL</option>
-                  <option value="BL" ${lv === 'BL' ? 'selected' : ''}>BL</option>
-                  <option value="OL" ${lv === 'OL' ? 'selected' : ''}>OL</option>
-                </select>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        return `
-          <div class="card team-card overflow-hidden">
-            <button onclick="toggleTeamCollapse('${team.id}')" class="w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:opacity-90">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold">${team.collapsed ? '▸' : '▾'}</span>
-                <span class="text-sm font-extrabold">${team.name}</span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${avgBadgeClass}">เฉลี่ยทีม ${teamAvg}% · ${sortedMembers.length} คน</span>
-            </button>
-            <div class="${team.collapsed ? 'hidden' : 'overflow-x-auto'}">
-              <table class="kpi-table text-left">
-                <thead>
-                  <tr class="text-[11px] uppercase tracking-wider" style="background: var(--surface-2); color: var(--text-muted);">
-                    <th class="sticky-col px-3 py-2" style="background: var(--surface-2);">Name</th>
-                    <th class="px-2 py-2 text-center">Meeting Status</th>
-                    <th class="px-3 py-2 text-center">Completed</th>
-                    <th class="px-3 py-2 text-center">Answered</th>
-                    <th class="px-3 py-2 text-center">No Answer</th>
-                    <th class="px-3 py-2 text-center">Leads</th>
-                    <th class="px-3 py-2 text-center">Meetings Made</th>
-                    <th class="px-3 py-2 text-center">Productivity %</th>
-                    <th class="px-2 py-2 text-center">Leave</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('kpi-sum-staff').textContent = totalStaff;
-      document.getElementById('kpi-sum-leave-note').textContent = `ลาวันนี้ ${totalLeave} คน`;
-      document.getElementById('kpi-sum-prod').textContent = totalStaff ? (sumProd / totalStaff).toFixed(1) : '0.0';
-      document.getElementById('kpi-sum-made').textContent = sumMade;
-      document.getElementById('kpi-sum-comp').textContent = sumComp;
-    }
-
-    function toggleTeamCollapse(teamId) {
-      const t = KPI_TEAMS.find(x => x.id === teamId);
-      if (t) { t.collapsed = !t.collapsed; renderKpiPage(); }
-    }
-
-    function onKpiLeaveChange(memberName, val) {
-      setMemberLeaveForDate(getBangkokDateStr(), memberName, val);
-      showToast(val ? `ตั้งสถานะลา ${val} ให้ ${memberName} แล้ว` : `ยกเลิกสถานะลาของ ${memberName} แล้ว`, 'good');
-    }
-
-    function copyKpiForLine() {
-      const todayStr = getBangkokDateStr();
-      const lines = [`📊 KPI Daily · ${formatDisplayDate(todayStr)}`];
-      KPI_TEAMS.forEach(t => {
-        const avg = t.members.length ? (t.members.reduce((s, m) => s + Number(m.prod || 0), 0) / t.members.length).toFixed(1) : '0.0';
-        const made = t.members.reduce((s, m) => s + Number(m.made || 0), 0);
-        lines.push(`• ${t.name.split('·')[0].trim()}: Avg ${avg}% | Made ${made}`);
-      });
-      const ta = document.createElement('textarea');
-      ta.value = lines.join('\n');
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('คัดลอกสรุปข้อความ KPI Daily สำหรับส่งเข้ากลุ่ม LINE แล้ว', 'good');
-    }
-
-    // =========================================
-    // 8. RENDER CALENDAR PAGE
-    // =========================================
-    function getFilteredTeamMemberSet() {
-      const tf = document.getElementById('cal-team-filter').value;
-      const set = new Set();
-      KPI_TEAMS.filter(t => tf === 'ALL' || t.id === tf).forEach(t => t.members.forEach(m => set.add(m.name)));
-      return set;
-    }
-
-    function renderCalendarPage() {
-      const container = document.getElementById('calendar-view-container');
-      const label = document.getElementById('cal-period-label');
-      const allowedMembers = getFilteredTeamMemberSet();
-      const y = calCursor.getFullYear(), m = calCursor.getMonth();
-
-      if (calView === 'month') {
-        label.textContent = calCursor.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
-        const firstDay = new Date(y, m, 1).getDay();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        const dayNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
-        const todayStr = getBangkokDateStr();
-
-        let html = `<div class="grid grid-cols-7 gap-1.5 min-w-[640px]">`;
-        dayNames.forEach(dn => { html += `<div class="text-center text-[11px] font-bold py-1" style="color:var(--text-muted);">${dn}</div>`; });
-        for (let i = 0; i < firstDay; i++) html += `<div class="min-h-[84px]"></div>`;
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const evMap = leaveEvents[dateStr] || {};
-          const entries = Object.entries(evMap).filter(([name, type]) =>
-            allowedMembers.has(name) && (calLeaveFilter === 'ALL' || calLeaveFilter === type)
-          );
-          const isToday = dateStr === todayStr;
-
-          html += `
-            <div onclick="openLeaveDrawer('${dateStr}')" class="min-h-[84px] p-1.5 rounded-xl border cursor-pointer hover:opacity-90 transition ${isToday ? 'ring-2 ring-orange-500' : ''}" style="border-color:var(--border); background:var(--surface-2);">
-              <div class="text-[11px] font-bold mb-1 ${isToday ? 'text-orange-600' : ''}">${day}</div>
-              <div class="space-y-1">
-                ${entries.slice(0, 3).map(([n, t]) => `<div class="text-[10px] px-1.5 py-0.5 rounded font-semibold truncate leave-${t}">${t} · ${n.split(' ')[0]}</div>`).join('')}
-                ${entries.length > 3 ? `<div class="text-[10px] font-semibold" style="color:var(--text-muted);">+${entries.length - 3} คน</div>` : ''}
-              </div>
-            </div>
-          `;
-        }
-        html += `</div>`;
-        container.innerHTML = html;
-      } else if (calView === 'day') {
-        const dateStr = getBangkokDateStr(calCursor);
-        label.textContent = formatDisplayDate(dateStr);
-        const evMap = leaveEvents[dateStr] || {};
-        const entries = Object.entries(evMap).filter(([name, type]) =>
-          allowedMembers.has(name) && (calLeaveFilter === 'ALL' || calLeaveFilter === type)
-        );
-        if (!entries.length) {
-          container.innerHTML = `<div class="text-center py-10 text-xs" style="color:var(--text-muted);">ไม่มีรายการลาในวันที่ ${formatDisplayDate(dateStr)}</div>`;
-        } else {
-          container.innerHTML = `<div class="space-y-2">${entries.map(([n, t]) => `
-            <div class="flex items-center justify-between p-3 rounded-xl surface-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold leave-${t}">${t}</span>
-                <span class="text-sm font-semibold">${n}</span>
-              </div>
-              <button onclick="removeLeave('${dateStr}', '${n.replace(/'/g, "\\'")}')" class="text-xs text-rose-500 font-semibold cursor-pointer">ลบ</button>
-            </div>
-          `).join('')}</div>`;
-        }
-      } else {
-        label.textContent = `ปี ${y}`;
-        let html = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">`;
-        for (let mo = 0; mo < 12; mo++) {
-          const prefix = `${y}-${String(mo + 1).padStart(2, '0')}`;
-          let count = 0;
-          Object.keys(leaveEvents).filter(k => k.startsWith(prefix)).forEach(k => {
-            Object.entries(leaveEvents[k]).forEach(([name, type]) => {
-              if (allowedMembers.has(name) && (calLeaveFilter === 'ALL' || calLeaveFilter === type)) count++;
-            });
-          });
-          const moName = new Date(y, mo, 1).toLocaleDateString('th-TH', { month: 'short' });
-          html += `
-            <button onclick="jumpToMonth(${mo})" class="surface-2 p-3 rounded-xl text-left hover:opacity-90 cursor-pointer">
-              <div class="text-sm font-bold">${moName}</div>
-              <div class="text-xs mt-1" style="color:var(--text-muted);">ลา ${count} รายการ</div>
-            </button>
-          `;
-        }
-        html += `</div>`;
-        container.innerHTML = html;
-      }
-    }
-
-    function jumpToMonth(mo) { calCursor.setMonth(mo); setCalView('month'); }
-    function setCalView(v) {
-      calView = v;
-      ['day', 'month', 'year'].forEach(x => {
-        const b = document.getElementById(`cal-view-${x}`);
-        if (x === v) { b.className = 'px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer text-white'; b.style.background = 'var(--accent)'; }
-        else { b.className = 'px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer'; b.style.background = 'transparent'; }
-      });
-      renderCalendarPage();
-    }
-    function shiftCalendar(dir) {
-      if (calView === 'day') calCursor.setDate(calCursor.getDate() + dir);
-      else if (calView === 'month') calCursor.setMonth(calCursor.getMonth() + dir);
-      else calCursor.setFullYear(calCursor.getFullYear() + dir);
-      renderCalendarPage();
-    }
-    function goTodayCalendar() { calCursor = new Date(getBangkokDateStr() + 'T00:00:00'); renderCalendarPage(); }
-    function setLeaveTypeFilter(type) {
-      calLeaveFilter = type;
-      document.querySelectorAll('.lfilter-btn').forEach(btn => {
-        const t = btn.dataset.lfilter;
-        if (t === type) { btn.classList.remove('opacity-70'); if (t === 'ALL') btn.style.background = 'var(--accent)'; }
-        else { btn.classList.add('opacity-70'); if (t === 'ALL') btn.style.background = 'var(--surface-2)'; btn.style.color = t === 'ALL' ? 'var(--text-primary)' : ''; }
-      });
-      renderCalendarPage();
-    }
-
-    // =========================================
-    // 9. NAVIGATION (switchView + alias switchPage)
-    // =========================================
-    function switchView(view, btn) {
-      document.getElementById('page-kpi').classList.toggle('hidden', view !== 'kpi');
-      document.getElementById('page-calendar').classList.toggle('hidden', view !== 'calendar');
-      document.getElementById('dock-kpi').classList.toggle('active', view === 'kpi');
-      document.getElementById('dock-cal').classList.toggle('active', view === 'calendar');
-      document.getElementById('theme-popover').classList.add('hidden');
-      if (view === 'calendar') renderCalendarPage();
-      else renderKpiPage();
-    }
-
-    function switchPage(page, btn) {
-      switchView(page, btn);
-    }
-
-    function closeAllDrawers() {
-      document.getElementById('drawer-backdrop').classList.add('hidden');
-      document.getElementById('theme-popover').classList.add('hidden');
-      document.querySelectorAll('.drawer-panel').forEach(d => d.classList.add('hidden-drawer'));
-    }
-
-    function openImportDrawer() {
-      closeAllDrawers();
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
-      document.getElementById('import-drawer').classList.remove('hidden-drawer');
-    }
-
-    function openLeaveDrawer(dateStr) {
-      closeAllDrawers();
-      document.getElementById('leave-date-input').value = dateStr || getBangkokDateStr();
-      document.getElementById('leave-readonly-banner').classList.toggle('hidden', Boolean(currentUser && isAuthorizedEditor(currentUser.email)));
-      renderDrawerLeaveList();
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
-      document.getElementById('leave-drawer').classList.remove('hidden-drawer');
-    }
-
-    function openAccountDrawer() {
-      closeAllDrawers();
-      renderAdminLists();
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
-      document.getElementById('account-drawer').classList.remove('hidden-drawer');
-    }
-
-    function populateMemberDropdown() {
-      document.getElementById('leave-member-input').innerHTML = KPI_TEAMS.map(t =>
-        `<optgroup label="${t.name}">${t.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}</optgroup>`
-      ).join('');
-    }
-
-    function renderDrawerLeaveList() {
-      const dateStr = document.getElementById('leave-date-input').value || getBangkokDateStr();
-      const box = document.getElementById('drawer-leave-list');
-      const map = leaveEvents[dateStr] || {};
-      const entries = Object.entries(map);
-      if (!entries.length) { box.innerHTML = `<p class="text-xs" style="color:var(--text-muted);">ยังไม่มีรายการลาในวันนี้</p>`; return; }
-      box.innerHTML = entries.map(([name, type]) => `
-        <div class="flex items-center justify-between p-2 rounded-xl surface-2 text-xs">
-          <span><strong class="px-1.5 py-0.5 rounded leave-${type} mr-1.5">${type}</strong>${name}</span>
-          <button onclick="removeLeave('${dateStr}', '${name.replace(/'/g, "\\'")}')" class="text-rose-500 font-bold cursor-pointer">ลบ</button>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('leave-date-input').addEventListener('change', renderDrawerLeaveList);
-
-    function saveLeaveFromDrawer() {
-      const dateStr = document.getElementById('leave-date-input').value || getBangkokDateStr();
-      const member = document.getElementById('leave-member-input').value;
-      const type = document.getElementById('leave-type-input').value;
-      setMemberLeaveForDate(dateStr, member, type);
-      showToast(`บันทึกวันลา ${type} ของ ${member} แล้ว`, 'good');
-    }
-
-    function removeLeave(dateStr, member) {
-      setMemberLeaveForDate(dateStr, member, '');
-      showToast(`ลบรายการลาของ ${member} แล้ว`, 'info');
-    }
-
-    // =========================================
-    // 10. IMPORT 3 FILES (SheetJS)
-    // =========================================
-    function normalizeName(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
-    }
-
-    function findMemberObj(rawName) {
-      const target = normalizeName(rawName);
-      if (!target) return null;
-      for (const team of KPI_TEAMS) {
-        for (const m of team.members) {
-          const mNorm = normalizeName(m.name);
-          const baseName = normalizeName(m.name.split('(')[0]);
-          if (mNorm === target || baseName === target || mNorm.includes(target) || target.includes(baseName)) {
-            return { team, member: m };
-          }
-        }
-      }
-      return null;
-    }
-
-    function readSheetRows(file, cb) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          cb(null, XLSX.utils.sheet_to_json(ws, { defval: '' }));
-        } catch (err) { cb(err); }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function handleImportLeaves() {
-      const file = document.getElementById('file-leaves').files[0];
-      const st = document.getElementById('status-leaves');
-      if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Leaves ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ Leaves ก่อนครับ', 'warn'); }
-
-      if (file.name.toLowerCase().endsWith('.ics')) {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const blocks = e.target.result.split('BEGIN:VEVENT').slice(1);
-          let count = 0;
-          blocks.forEach(b => {
-            const dt = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/) || [];
-            const sum = (b.match(/SUMMARY:(.*)/) || [])[1] || '';
-            if (dt.length === 4 && sum) {
-              const dateStr = `${dt[1]}-${dt[2]}-${dt[3]}`;
-              const found = findMemberObj(sum);
-              const type = /SL|sick|ป่วย/i.test(sum) ? 'SL' : /BL|business|กิจ/i.test(sum) ? 'BL' : /OL|off|ชดเชย/i.test(sum) ? 'OL' : 'AL';
-              if (found) { setMemberLeaveForDate(dateStr, found.member.name, type); count++; }
-            }
-          });
-          st.textContent = `นำเข้าไฟล์ .ics สำเร็จ ${count} รายการ`;
-          showToast(`นำเข้า Leaves สำเร็จ ${count} รายการ`, 'good');
-        };
-        return reader.readAsText(file);
-      }
-
-      readSheetRows(file, (err, rows) => {
-        if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast('อ่านไฟล์ Leaves ไม่สำเร็จ', 'bad'); }
-        let count = 0;
-        rows.forEach(r => {
-          const rawName = r.Name || r.name || r['Employee Name'] || r['พนักงาน'] || r.Agent || Object.values(r)[0];
-          const rawType = String(r.Type || r.Leave || r['Leave Type'] || r['ประเภท'] || 'AL').toUpperCase();
-          const rawDate = String(r.Date || r['Start Date'] || r['วันที่'] || getBangkokDateStr()).slice(0, 10);
-          const type = ['AL', 'SL', 'BL', 'OL'].find(t => rawType.includes(t)) || 'AL';
-          const found = findMemberObj(rawName);
-          if (found && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-            setMemberLeaveForDate(rawDate, found.member.name, type);
-            count++;
-          }
-        });
-        st.textContent = `นำเข้า Leaves สำเร็จ ${count} รายการ (ซิงค์เข้าปฏิทิน + KPI แล้ว)`;
-        showToast(`นำเข้า Leaves สำเร็จ ${count} รายการ`, 'good');
-      });
-    }
-
-    function handleImportMeeting() {
-      const file = document.getElementById('file-meeting').files[0];
-      const st = document.getElementById('status-meeting');
-      if (!file) { st.textContent = 'กรุณาเลือกไฟล์ RM Meeting Activity (TH) ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ RM Meeting Activity ก่อนครับ', 'warn'); }
-
-      readSheetRows(file, (err, rows) => {
-        if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast('อ่านไฟล์ Meeting Activity ไม่สำเร็จ', 'bad'); }
-        let count = 0;
-        rows.forEach(r => {
-          const rawName = r.Name || r.Agent || r.RM || r.Owner || r['Full Name'] || Object.values(r)[0];
-          const found = findMemberObj(rawName);
-          if (!found) return;
-          const comp = Number(r.Completed ?? r['Meetings Completed'] ?? r['Meeting Completed'] ?? NaN);
-          const made = Number(r.Made ?? r['Meetings Made'] ?? r['Meeting Made'] ?? NaN);
-          if (!Number.isNaN(comp)) found.member.comp = comp;
-          if (!Number.isNaN(made)) found.member.made = made;
-          count++;
-        });
-        saveKpiToStorage();
-        renderKpiPage();
-        st.textContent = `อัปเดต Meeting Activity สำเร็จ ${count} คน`;
-        showToast(`อัปเดต Meeting Activity สำเร็จ ${count} คน`, 'good');
-      });
-    }
-
-    function handleImportActuals() {
-      const file = document.getElementById('file-actuals').files[0];
-      const st = document.getElementById('status-actuals');
-      if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Agent Historical Actuals (TH) ก่อนครับ'; return showToast('กรุณาเลือกไฟล์ Agent Historical Actuals ก่อนครับ', 'warn'); }
-
-      readSheetRows(file, (err, rows) => {
-        if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast('อ่านไฟล์ Agent Actuals ไม่สำเร็จ', 'bad'); }
-        let count = 0;
-        rows.forEach(r => {
-          const rawName = r.Name || r.Agent || r['Agent Name'] || r['Full Name'] || Object.values(r)[0];
-          const found = findMemberObj(rawName);
-          if (!found) return;
-          const ans = Number(r.Answered ?? r['Calls Answered'] ?? NaN);
-          const noAns = Number(r['No Answer'] ?? r.NoAnswer ?? NaN);
-          const leads = Number(r.Leads ?? r['Total Leads'] ?? NaN);
-          const prod = Number(r.Productivity ?? r['Productivity %'] ?? NaN);
-          if (!Number.isNaN(ans)) found.member.ans = ans;
-          if (!Number.isNaN(noAns)) found.member.noAns = noAns;
-          if (!Number.isNaN(leads)) found.member.leads = leads;
-          if (!Number.isNaN(prod)) found.member.prod = prod;
-          count++;
-        });
-        saveKpiToStorage();
-        renderKpiPage();
-        st.textContent = `อัปเดต Agent Actuals สำเร็จ ${count} คน`;
-        showToast(`อัปเดต Agent Actuals สำเร็จ ${count} คน`, 'good');
-      });
-    }
-
-    // =========================================
-    // 11. THEMES & SHARE
-    // =========================================
-    const THEME_LABELS = { light: 'Light', dark: 'Dark', glass: 'Glass' };
-    function toggleThemePopover() {
-      document.getElementById('theme-popover').classList.toggle('hidden');
-    }
-    function setTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.getElementById('dock-theme-label').textContent = THEME_LABELS[theme] || 'Light';
-      localStorage.setItem(LS_THEME_KEY, theme);
-      document.getElementById('theme-popover').classList.add('hidden');
-    }
-    function shareAppLink() {
-      const ta = document.createElement('textarea');
-      ta.value = window.location.href;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('คัดลอกลิงก์ Central Team Leave Calendar เรียบร้อย', 'good');
-    }
-
-    // =========================================
-    // 12. FIREBASE INIT (READ-ONLY LIVE MODE FOR EVERYONE)
-    // =========================================
-    function updateStatusPill() {
-      const syncDot = document.getElementById('sync-dot');
-      const syncText = document.getElementById('sync-text');
-      if (currentUser) {
-        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        syncText.textContent = 'Firebase Live';
-      } else if (db) {
-        syncDot.className = 'w-2 h-2 rounded-full bg-sky-500';
-        syncText.textContent = 'Firebase Live (อ่านอย่างเดียว)';
-      } else {
-        syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        syncText.textContent = 'Local Mode';
-      }
-    }
-
-    function startLeaveListener() {
-      if (!db || leaveUnsubscribe) return;
-      leaveUnsubscribe = db.collection('leaveEvents').onSnapshot(snap => {
-        snap.forEach(docSnap => {
-          leaveEvents[docSnap.id] = docSnap.data() || {};
-        });
-        localStorage.setItem(LS_LEAVE_KEY, JSON.stringify(leaveEvents));
-        renderKpiPage();
-        renderCalendarPage();
-        updateStatusPill();
-      }, err => {
-        console.warn('Firestore leaveEvents read-only listener:', err.message);
-      });
-    }
-
-    function initFirebase() {
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        auth = firebase.auth();
-        db = firebase.firestore();
-
-        // Start Read-Only Live Sync IMMEDIATELY for ALL visitors
-        startLeaveListener();
-        updateStatusPill();
-
-        auth.onAuthStateChanged(async user => {
-          currentUser = user;
-          const authLabel = document.getElementById('auth-btn-label');
-          const authBox = document.getElementById('auth-box');
-          const adminSec = document.getElementById('admin-mgmt-section');
-
-          updateStatusPill();
-
-          if (user) {
-            const email = (user.email || '').toLowerCase();
-            const isSuper = isSuperAdmin(email);
-            authLabel.textContent = user.displayName || email.split('@')[0];
-            adminSec.classList.toggle('hidden', !isSuper);
-            authBox.innerHTML = `
-              <div class="text-sm font-bold">${user.displayName || email}</div>
-              <div class="text-xs" style="color:var(--text-muted);">${email}</div>
-              <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isSuper ? 'leave-OL' : 'leave-AL'}">${isSuper ? 'Super Admin' : 'Viewer'}</div>
-              <button onclick="signOutUser()" class="w-full py-2 mt-2 rounded-xl text-xs font-bold surface-2 text-rose-500 cursor-pointer">ออกจากระบบ</button>
-            `;
-
-            try {
-              const adSnap = await db.collection('config').doc('admins').get();
-              if (adSnap.exists) { extraAdmins = adSnap.data().emails || []; renderAdminLists(); }
-            } catch {}
-          } else {
-            authLabel.textContent = 'Sign In';
-            adminSec.classList.add('hidden');
-            authBox.innerHTML = `
-              <p class="text-xs" style="color: var(--text-secondary);">ทุกคนสามารถดูข้อมูลแบบ Real-time ได้ทันที · เข้าสู่ระบบด้วย Google เพื่อแก้ไขข้อมูลและจัดการสิทธิ์</p>
-              <button onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 border border-slate-200 shadow-sm hover:bg-slate-50 cursor-pointer flex items-center justify-center gap-2">
-                <span>Sign in with Google</span>
-              </button>
-            `;
-          }
-        });
-      } catch (e) {
-        console.warn('Firebase init error:', e);
-        updateStatusPill();
-      }
-    }
-
-    async function signInWithGoogle() {
-      if (!auth) return showToast('ไม่สามารถเชื่อมต่อ Firebase Auth ได้', 'bad');
-      try {
-        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        showToast('เข้าสู่ระบบด้วย Google สำเร็จ', 'good');
-      } catch (e) {
-        showToast('เข้าสู่ระบบไม่สำเร็จ: ' + e.message, 'bad');
-      }
-    }
-
-    async function signOutUser() {
-      if (!auth) return;
-      await auth.signOut();
-      showToast('ออกจากระบบแล้ว (กลับมาเป็นโหมดอ่านอย่างเดียว)', 'info');
-    }
-
-    function renderAdminLists() {
-      document.getElementById('super-admin-list').innerHTML = SUPER_ADMINS.map(e =>
-        `<div class="px-3 py-1.5 rounded-xl surface-2 flex justify-between items-center"><span>${e}</span><span class="text-[10px] font-bold text-orange-500">SUPER</span></div>`
-      ).join('');
-      const extraBox = document.getElementById('extra-admin-list');
-      extraBox.innerHTML = extraAdmins.length ? extraAdmins.map(e =>
-        `<div class="px-3 py-1.5 rounded-xl surface-2 flex justify-between items-center"><span>${e}</span><button onclick="removeAdminEmail('${e}')" class="text-rose-500 font-bold cursor-pointer">ลบ</button></div>`
-      ).join('') : `<p class="text-[11px]" style="color:var(--text-muted);">ยังไม่มี Admin เพิ่มเติม</p>`;
-    }
-
-    async function addAdminEmail() {
-      const input = document.getElementById('new-admin-email');
-      const email = input.value.trim().toLowerCase();
-      if (!email || !email.includes('@')) return showToast('กรุณากรอกอีเมลให้ถูกต้อง', 'warn');
-      if (!currentUser || !isSuperAdmin(currentUser.email)) return showToast('เฉพาะ Super Admin เท่านั้นที่เพิ่มแอดมินได้', 'bad');
-      if (!extraAdmins.includes(email)) extraAdmins.push(email);
-      input.value = '';
-      renderAdminLists();
-      try {
-        await db.collection('config').doc('admins').set({ emails: extraAdmins });
-        showToast(`เพิ่มแอดมิน ${email} แล้ว`, 'good');
-      } catch (e) {
-        showToast('บันทึกไม่สำเร็จ: ' + e.message, 'bad');
-      }
-    }
-
-    async function removeAdminEmail(email) {
-      if (!currentUser || !isSuperAdmin(currentUser.email)) return showToast('เฉพาะ Super Admin เท่านั้นที่ลบแอดมินได้', 'bad');
-      extraAdmins = extraAdmins.filter(x => x !== email);
-      renderAdminLists();
-      try {
-        await db.collection('config').doc('admins').set({ emails: extraAdmins });
-        showToast(`ลบแอดมิน ${email} แล้ว`, 'info');
-      } catch (e) {
-        showToast('ลบไม่สำเร็จ: ' + e.message, 'bad');
-      }
-    }
-
-    // Boot Application
-    const savedTheme = localStorage.getItem(LS_THEME_KEY) || 'light';
-    setTheme(savedTheme);
-    populateMemberDropdown();
-    checkMidnightKpiReset(false);
-    renderCalendarPage();
-    initFirebase();
-  </script>
+      st.textContent = `นำเข้าไฟล์ .ics สำเร็จ ${count} รายการ`;
+      showToast(st.textContent, 'good');
+    };
+    return reader.readAsText(file);
+  }
+  readSheetRows(file, (err, rows) => {
+    if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
+    let count = 0;
+    rows.forEach(r => {
+      const rawName = r.Name || r.name || r['Employee Name'] || r['พนักงาน'] || r.Agent || Object.values(r)[0];
+      const rawType = String(r.Type || r.Leave || r['Leave Type'] || r['ประเภท'] || 'AL').toUpperCase();
+      const rawDate = String(r.Date || r['Start Date'] || r['วันที่'] || getBangkokDateStr()).slice(0, 10);
+      const type = ['AL','SL','BL','OL'].find(t => rawType.includes(t)) || 'AL';
+      const found = findMemberObj(rawName);
+      if (found && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) { setMemberLeaveForDate(rawDate, found.member.name, type); count++; }
+    });
+    st.textContent = `นำเข้า Leaves สำเร็จ ${count} รายการ (ซิงค์เข้าปฏิทิน + KPI แล้ว)`;
+    showToast(st.textContent, 'good');
+  });
+}
+function handleImportMeeting() {
+  const file = document.getElementById('file-meeting').files[0];
+  const st = document.getElementById('status-meeting');
+  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ RM Meeting Activity (TH) ก่อนครับ'; return showToast(st.textContent, 'warn'); }
+  readSheetRows(file, (err, rows) => {
+    if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
+    let count = 0;
+    rows.forEach(r => {
+      const rawName = r.Name || r.Agent || r.RM || r['Owner'] || r['Full Name'] || Object.values(r)[0];
+      const found = findMemberObj(rawName);
+      if (!found) return;
+      const comp = Number(r.Completed ?? r['Meetings Completed'] ?? r['Meeting Completed'] ?? NaN);
+      const made = Number(r.Made ?? r['Meetings Made'] ?? r['Meeting Made'] ?? NaN);
+      if (!Number.isNaN(comp)) found.member.comp = comp;
+      if (!Number.isNaN(made)) found.member.made = made;
+      count++;
+    });
+    renderKpiTeams();
+    st.textContent = `อัปเดต Meeting Activity สำเร็จ ${count} คน`;
+    showToast(st.textContent, 'good');
+  });
+}
+function handleImportActuals() {
+  const file = document.getElementById('file-actuals').files[0];
+  const st = document.getElementById('status-actuals');
+  if (!file) { st.textContent = 'กรุณาเลือกไฟล์ Agent Historical Actuals (TH) ก่อนครับ'; return showToast(st.textContent, 'warn'); }
+  readSheetRows(file, (err, rows) => {
+    if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
+    let count = 0;
+    rows.forEach(r => {
+      const rawName = r.Name || r.Agent || r['Agent Name'] || r['Full Name'] || Object.values(r)[0];
+      const found = findMemberObj(rawName);
+      if (!found) return;
+      const ans = Number(r.Answered ?? r['Calls Answered'] ?? NaN);
+      const noAns = Number(r['No Answer'] ?? r.NoAnswer ?? NaN);
+      const leads = Number(r.Leads ?? r['Total Leads'] ?? NaN);
+      const prod = Number(r.Productivity ?? r['Productivity %'] ?? NaN);
+      if (!Number.isNaN(ans)) found.member.ans = ans;
+      if (!Number.isNaN(noAns)) found.member.noAns = noAns;
+      if (!Number.isNaN(leads)) found.member.leads = leads;
+      if (!Number.isNaN(prod)) found.member.prod = prod;
+      count++;
+    });
+    renderKpiTeams();
+    st.textContent = `อัปเดต Agent Actuals สำเร็จ ${count} คน`;
+    showToast(st.textContent, 'good');
+  });
+}
+
+initTheme();
+populateEmployeeSelect();
+checkMidnightKpiReset(false);
+renderCalendar();
+renderKpiTeams();
+initFirebase();
+setInterval(() => checkMidnightKpiReset(true), 60000);
+</script>
 </body>
 </html>
