@@ -1515,6 +1515,54 @@ function readSheetRows(file, cb) {
   };
   reader.readAsArrayBuffer(file);
 }
+function getCol(row, candidates) {
+  if (!row) return undefined;
+  const keys = Object.keys(row);
+  for (const cand of candidates) {
+    const exact = keys.find(k => k.trim().toLowerCase() === cand.toLowerCase());
+    if (exact !== undefined) return row[exact];
+  }
+  return undefined;
+}
+
+function parseIsoDate(val) {
+  if (!val) return '';
+  if (typeof val === 'number') {
+    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+  }
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const dm = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (dm) return `${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`;
+  const d = new Date(s);
+  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+}
+
+function mapLeaveType(rawType) {
+  const s = String(rawType || '').toLowerCase();
+  if (/sl|sick|ลาป่วย/.test(s)) return 'SL';
+  if (/bl|business|ลากิจ/.test(s)) return 'BL';
+  if (/ol|off|ชดเชย|comp/.test(s)) return 'OL';
+  if (/al|annual|ลาพักร้อน|vacation/.test(s)) return 'AL';
+  return 'AL';
+}
+
+function expandDateRange(startStr, endStr) {
+  const res = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startStr)) return res;
+  const start = new Date(startStr + 'T00:00:00');
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(endStr) ? new Date(endStr + 'T00:00:00') : start;
+  const cur = new Date(start);
+  let guard = 0;
+  while (cur <= end && guard < 366) {
+    res.push(cur.toISOString().slice(0, 10));
+    cur.setDate(cur.getDate() + 1);
+    guard++;
+  }
+  return res;
+}
+
 function handleImportLeaves() {
   const file = document.getElementById('file-leaves').files[0];
   const st = document.getElementById('status-leaves');
@@ -1529,7 +1577,7 @@ function handleImportLeaves() {
         const sum = (b.match(/SUMMARY:(.*)/) || [])[1] || '';
         if (dt.length === 4 && sum) {
           const found = findMemberObj(sum);
-          const type = /SL|sick|ป่วย/i.test(sum) ? 'SL' : /BL|business|กิจ/i.test(sum) ? 'BL' : /OL|off|ชดเชย/i.test(sum) ? 'OL' : 'AL';
+          const type = mapLeaveType(sum);
           if (found) { setMemberLeaveForDate(`${dt[1]}-${dt[2]}-${dt[3]}`, found.member.name, type); count++; }
         }
       });
@@ -1542,17 +1590,31 @@ function handleImportLeaves() {
     if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
     let count = 0;
     rows.forEach(r => {
-      const rawName = r.Name || r.name || r['Employee Name'] || r['พนักงาน'] || r.Agent || Object.values(r)[0];
-      const rawType = String(r.Type || r.Leave || r['Leave Type'] || r['ประเภท'] || 'AL').toUpperCase();
-      const rawDate = String(r.Date || r['Start Date'] || r['วันที่'] || getBangkokDateStr()).slice(0, 10);
-      const type = ['AL','SL','BL','OL'].find(t => rawType.includes(t)) || 'AL';
-      const found = findMemberObj(rawName);
-      if (found && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) { setMemberLeaveForDate(rawDate, found.member.name, type); count++; }
+      const status = String(getCol(r, ['Status', 'สถานะ']) || '').trim().toLowerCase();
+      if (status && status !== 'approved') return;
+
+      const rawName = getCol(r, ['Employee', 'Name', 'Employee Name', 'พนักงาน', 'Agent']) || Object.values(r)[0];
+      const rawNick = getCol(r, ['Nickname', 'ชื่อเล่น']);
+      const found = findMemberObj(rawName) || (rawNick ? findMemberObj(rawNick) : null);
+      if (!found) return;
+
+      const rawType = getCol(r, ['Leave type', 'Leave Type', 'Type', 'Leave', 'ประเภท']);
+      const type = mapLeaveType(rawType);
+
+      const beginStr = parseIsoDate(getCol(r, ['Begin', 'Start Date', 'Date', 'วันที่']));
+      const endStr = parseIsoDate(getCol(r, ['End', 'End Date'])) || beginStr;
+      const dates = expandDateRange(beginStr, endStr);
+
+      dates.forEach(dStr => {
+        setMemberLeaveForDate(dStr, found.member.name, type);
+        count++;
+      });
     });
-    st.textContent = `นำเข้า Leaves สำเร็จ ${count} รายการ (ซิงค์เข้าปฏิทิน + KPI แล้ว)`;
+    st.textContent = `นำเข้า Leaves (Approved) สำเร็จ ${count} วัน-รายการ (ซิงค์เข้าปฏิทิน + KPI แล้ว)`;
     showToast(st.textContent, 'good');
   });
 }
+
 function handleImportMeeting() {
   const file = document.getElementById('file-meeting').files[0];
   const st = document.getElementById('status-meeting');
@@ -1561,11 +1623,13 @@ function handleImportMeeting() {
     if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
     let count = 0;
     rows.forEach(r => {
-      const rawName = r.Name || r.Agent || r.RM || r['Owner'] || r['Full Name'] || Object.values(r)[0];
+      const rawName = getCol(r, ['Name', 'Agent', 'RM', 'Owner', 'Full Name']) || Object.values(r)[0];
       const found = findMemberObj(rawName);
       if (!found) return;
-      const comp = Number(r.Completed ?? r['Meetings Completed'] ?? r['Meeting Completed'] ?? NaN);
-      const made = Number(r.Made ?? r['Meetings Made'] ?? r['Meeting Made'] ?? NaN);
+      const rawComp = getCol(r, ['Meetings completed', 'Meeting completed', 'Completed']);
+      const rawMade = getCol(r, ['Meetings made', 'Meeting made', 'Made', 'Total meetings scheduled']);
+      const comp = rawComp === '' || rawComp === undefined ? NaN : Number(rawComp);
+      const made = rawMade === '' || rawMade === undefined ? NaN : Number(rawMade);
       if (!Number.isNaN(comp)) found.member.comp = comp;
       if (!Number.isNaN(made)) found.member.made = made;
       count++;
@@ -1575,6 +1639,7 @@ function handleImportMeeting() {
     showToast(st.textContent, 'good');
   });
 }
+
 function handleImportActuals() {
   const file = document.getElementById('file-actuals').files[0];
   const st = document.getElementById('status-actuals');
@@ -1583,16 +1648,28 @@ function handleImportActuals() {
     if (err) { st.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + err.message; return showToast(st.textContent, 'bad'); }
     let count = 0;
     rows.forEach(r => {
-      const rawName = r.Name || r.Agent || r['Agent Name'] || r['Full Name'] || Object.values(r)[0];
+      const rawName = getCol(r, ['Name', 'Agent', 'Agent Name', 'Full Name']) || Object.values(r)[0];
       const found = findMemberObj(rawName);
       if (!found) return;
-      const ans = Number(r.Answered ?? r['Calls Answered'] ?? NaN);
-      const noAns = Number(r['No Answer'] ?? r.NoAnswer ?? NaN);
-      const leads = Number(r.Leads ?? r['Total Leads'] ?? NaN);
-      const prod = Number(r.Productivity ?? r['Productivity %'] ?? NaN);
+      const rawAns = getCol(r, ['Answered calls', 'Calls Answered', 'Answered']);
+      const rawNoAns = getCol(r, ['Not answered calls', 'No Answer', 'NoAnswer']);
+      const rawLeads = getCol(r, ['Records dialed', 'Total Leads', 'Leads']);
+      const rawMade = getCol(r, ['Meetings made', 'Meeting made', 'Made']);
+      const rawComp = getCol(r, ['Meetings completed', 'Meeting completed', 'Completed']);
+      const rawProd = getCol(r, ['Productivity %', 'Productivity']);
+
+      const ans = rawAns === '' || rawAns === undefined ? NaN : Number(rawAns);
+      const noAns = rawNoAns === '' || rawNoAns === undefined ? NaN : Number(rawNoAns);
+      const leads = rawLeads === '' || rawLeads === undefined ? NaN : Number(rawLeads);
+      const made = rawMade === '' || rawMade === undefined ? NaN : Number(rawMade);
+      const comp = rawComp === '' || rawComp === undefined ? NaN : Number(rawComp);
+      const prod = rawProd === '' || rawProd === undefined ? NaN : Number(rawProd);
+
       if (!Number.isNaN(ans)) found.member.ans = ans;
       if (!Number.isNaN(noAns)) found.member.noAns = noAns;
       if (!Number.isNaN(leads)) found.member.leads = leads;
+      if (!Number.isNaN(made)) found.member.made = made;
+      if (!Number.isNaN(comp)) found.member.comp = comp;
       if (!Number.isNaN(prod)) found.member.prod = prod;
       count++;
     });
