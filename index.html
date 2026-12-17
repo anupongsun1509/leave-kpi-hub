@@ -834,6 +834,7 @@ let fbApp = null, auth = null, db = null;
 let currentUser = null;
 let adminEmails = [...SUPER_ADMINS];
 let unsubLeaves = null;
+let unsubKpi = null;
 let unsubAdmins = null;
 let confirmResolver = null;
 let lastPreviewBlob = null;
@@ -912,6 +913,28 @@ function startLeaveListener() {
   });
 }
 
+function startKpiListener() {
+  if (unsubKpi) { unsubKpi(); unsubKpi = null; }
+  if (!db) return;
+  const todayStr = getBangkokDateStr();
+  unsubKpi = db.collection('kpiDaily').doc(todayStr).onSnapshot(doc => {
+    if (doc.exists && doc.data().metrics) {
+      const remoteMetrics = doc.data().metrics;
+      KPI_TEAMS.forEach(team => {
+        team.members.forEach(m => {
+          if (remoteMetrics[m.name]) {
+            Object.assign(m, remoteMetrics[m.name]);
+          }
+        });
+      });
+      try { localStorage.setItem(KPI_STORAGE_KEY, JSON.stringify(remoteMetrics)); } catch (e) {}
+      renderKpiTeams();
+    }
+  }, err => {
+    console.warn('Firestore kpiDaily error:', err);
+  });
+}
+
 function startAdminListener() {
   if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
   if (!db || !currentUser) return;
@@ -938,6 +961,7 @@ function initFirebase() {
     auth = firebase.auth();
     db = firebase.firestore();
     startLeaveListener();
+    startKpiListener();
 
     auth.onAuthStateChanged(user => {
       currentUser = user;
