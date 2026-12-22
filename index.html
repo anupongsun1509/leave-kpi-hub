@@ -1316,6 +1316,7 @@ function toggleTypeFilter(btn) {
 }
 
 function getFilteredEvents(dateStr) {
+  if (isWeekendDateStr(dateStr)) return [];
   const teamVal = document.getElementById('team-filter')?.value || 'all';
   return (leaveEvents[dateStr] || []).filter(ev => activeTypes.has(ev.type) && (teamVal === 'all' || ev.teamId === teamVal));
 }
@@ -1594,18 +1595,32 @@ function getCol(row, candidates) {
   return undefined;
 }
 
+function toLocalIsoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isWeekendDateStr(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  return dow === 0 || dow === 6;
+}
+
 function parseIsoDate(val) {
   if (!val) return '';
   if (typeof val === 'number') {
     const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+    if (!isNaN(d)) return toLocalIsoDate(d);
   }
   const s = String(val).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const dm = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
   if (dm) return `${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`;
   const d = new Date(s);
-  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+  return isNaN(d) ? '' : toLocalIsoDate(d);
 }
 
 function mapLeaveType(rawType) {
@@ -1620,12 +1635,20 @@ function mapLeaveType(rawType) {
 function expandDateRange(startStr, endStr) {
   const res = [];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startStr)) return res;
-  const start = new Date(startStr + 'T00:00:00');
-  const end = /^\d{4}-\d{2}-\d{2}$/.test(endStr) ? new Date(endStr + 'T00:00:00') : start;
+  const [sy, sm, sd] = startStr.split('-').map(Number);
+  const start = new Date(sy, sm - 1, sd);
+  let end = start;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(endStr)) {
+    const [ey, em, ed] = endStr.split('-').map(Number);
+    end = new Date(ey, em - 1, ed);
+  }
   const cur = new Date(start);
   let guard = 0;
   while (cur <= end && guard < 366) {
-    res.push(cur.toISOString().slice(0, 10));
+    const dow = cur.getDay();
+    if (dow !== 0 && dow !== 6) {
+      res.push(toLocalIsoDate(cur));
+    }
     cur.setDate(cur.getDate() + 1);
     guard++;
   }
